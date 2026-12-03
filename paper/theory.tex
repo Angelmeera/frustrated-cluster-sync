@@ -284,7 +284,7 @@ pairs $(x,y)$ with $\tilde By=rx$, $\tilde B^\top x=ry$, no $w$ rescues the clus
 \end{corollary}
 
 \begin{remark}[Experiment 06]
-Two Paper~2 blocks with $v/u=-1.5$ ($m=6$, $\mu_{\min}\approx-2.04$). The bracket held for 150/150 sparse networks and
+Two signed Toeplitz blocks with $v/u=-1.5$ ($m=6$, $\mu_{\min}\approx-2.04$). The bracket held for 150/150 sparse networks and
 500/500 mixed-sign AEPs (453 with some attractive inter-cell links). The uniform formula is exact only for $r=m$; at $r=4$
 the exact $w^\ast$ ranged over $0.555$--$0.843$ against $0.510$, and for mixed-sign links it called stability correctly in
 $64\%$ of cases. No rescue occurred for all perfect matchings, 8/25 networks at $r=2$ and 1/25 at $r=3$; the
@@ -374,6 +374,39 @@ equilibrium (residual $\sim10^{-16}$); the splay is displaced by $0.32$ rad at $
 $\approx3\%$ there and overestimating by $10$--$20\%$ at larger damage.
 \end{remark}
 
+\section{Beyond first order: the quadratic term}\label{sec:quad}
+
+Expanding the Kuramoto field around a pattern,
+\begin{equation}\label{eq:quad}
+f_i(\theta^\ast+d)=r_i-(L(\theta^\ast)d)_i+Q_i(d)+O(\|d\|^3),\qquad
+Q_i(d)=-\tfrac12\sum_jA_{ij}\sin(\theta^\ast_j-\theta^\ast_i)(d_j-d_i)^2 .
+\end{equation}
+$Q\equiv0$ iff every linked pair has $\sin(\theta^\ast_j-\theta^\ast_i)=0$, i.e.\ for gaugeable patterns.
+
+\begin{proposition}[Frequency disorder]\label{prop:freq}
+Let $\pi$ be an AEP, $\theta^\ast$ stable, and $\omega_i=\bar\omega+\delta\omega_i$.
+(a) If $\delta\omega$ is constant on cells, the cluster subspace is invariant: clusters stay exactly synchronized and only
+the offsets move while the quotient locks and the transverse spectrum stays positive.
+(b) Otherwise $d=L(\theta^\ast)^+\delta\omega/\sigma+O(\|\delta\omega\|^2)$ and $\|P_\perp d\|\le\|P_\perp\delta\omega\|/(\sigma\lambda_\perp)$
+to first order, for both classes.
+(c) If $\theta^\ast$ is gaugeable, $\theta\mapsto2\theta^\ast-\theta$ maps locked states for $\delta\omega$ to locked states for
+$-\delta\omega$: the branch is odd and folds at the same amplitude along $\pm\delta\omega$. For frustrated patterns $Q\ne0$
+and neither holds.
+\end{proposition}
+\begin{proof}
+(a) As in Lemma~\ref{lem:eq}. (b) Implicit function theorem; $L(\theta^\ast)$ commutes with $P_\perp$. (c) $\sin$ is odd and
+offsets $0,\pi$ are fixed by negation modulo $2\pi$.
+\end{proof}
+
+\begin{remark}[Experiment 08]
+Ring of six cells of ten nodes (complete, $30\%$ repulsive), $q=2$ (frustrated) and $q=3$ (gaugeable) at equal
+$\lambda_\perp=2$. (a) Spread $<10^{-6}$. (b) Identical first-order shifts, within $1\%$ of simulation up to rms $0.6$.
+(c) Over 20 directions and both signs, gaugeable folds agree for $\pm\delta\omega$ to $10^{-2}$, frustrated ones differ by up to
+$0.87$; mean fold $1.78$ (frustrated) against $3.38$ (gaugeable). Past the fold the gaugeable pattern drifts and the
+frustrated one relocks with jumps of $\approx\pi$. (D) Under inter-cell damage of the FSFN splay (Remark~\ref{rem:fractal}),
+$d_1+L^+Q(d_1)\le$ exact $\le d_1$ in the spread, in 28/28 networks (observed, not proved).
+\end{remark}
+
 \section{Chaotic nodes with linear coupling}\label{sec:lorenz}
 
 For $\dot x_i=f(x_i)+\sigma\sum_j A_{ij}\Gamma(x_j-x_i)$ with an AEP whose inter-cell links are uniform ($a_{pq}$ per
@@ -394,13 +427,35 @@ stabilising one.
 \end{remark}
 
 \begin{remark}[Experiment 04: Lorenz, $\Gamma=\mathrm{diag}(1,0,0)$]
-Two Paper~2 blocks ($m=6$, $\mu_{\min}\approx2.708$), free-Lorenz threshold $\kappa_c\approx7.95$. Over
+Two signed Toeplitz blocks ($m=6$, $\mu_{\min}\approx2.708$), free-Lorenz threshold $\kappa_c\approx7.95$. Over
 $\sigma\in\{2,3,4,5\}$ and $a\in[-0.2,0.3]$ the MSF along the quotient trajectory predicted within-cluster
 synchronisation in 40 of 43 non-diverged runs; misses lie at $|\Lambda|<0.05$ or where the quotient is multistable.
 Strong repulsion ($g=-2\sigma m a$ close to 10) drives the quotient to the antisymmetric fixed point
 $s_{1,2}=(\pm X,\pm Y,Z)$ with $Y=X(10-g)/10$, $Z=28-(10-g)/10$, $X^2=\tfrac83Z\cdot10/(10-g)$, i.e.\ repulsion-induced
 oscillation death (Hens et al., PRE 88, 034902, 2013). Clusters then synchronise because they stop oscillating. For
 $g\ge10$ the x-damping is cancelled and the network diverges.
+\end{remark}
+
+\section{Stuart--Landau nodes}\label{sec:sl}
+
+For $\dot z_i=(1+i\omega-|z_i|^2)z_i+\varepsilon H\sum_jA_{ij}(z_j-z_i)$ on an AEP with uniform inter-cell links, the
+transverse problem of cell $p$ along mode $\mu$ of $L_p$ is $\dot\xi=[Df(z_p(t))-\varepsilon(\mu+s^0_p)H]\xi$,
+$s^0_p=\sum_qn_qa_{pq}$.
+
+\begin{proposition}[Full coupling]\label{prop:sl}
+For $H=I$ and a rotating-wave pattern with $|z_p|^2=R^2=1+\varepsilon\sum_qn_qa_{pq}(\cos(\varphi_q-\varphi_p)-1)>0$ for all $p$,
+the transverse exponents are $-\varepsilon(\mu+s_p)$ (phase) and $-2R^2-\varepsilon(\mu+s_p)$ (amplitude), with $s_p$ as in
+Corollary~\ref{cor:uniform}. The Kuramoto rescue threshold is exact for every $\varepsilon$.
+\end{proposition}
+\begin{proof}
+In the co-rotating frame the isotropic part is $(1-R^2)-\varepsilon(\mu+s^0_p)=-\varepsilon(\mu+s_p)$; the radial part adds $-2R^2$.
+\end{proof}
+
+\begin{remark}[Experiment 09]
+Floquet exponents match Proposition~\ref{prop:sl} to $10^{-8}$ for $\varepsilon\in[0.01,1]$. For $H=\mathrm{diag}(1,0)$ the
+gaugeable twist keeps the Kuramoto threshold (gauge $z\mapsto-z$, $f$ odd), the frustrated one drops to $0.91w^\ast$ at
+$\varepsilon=0.1$ and $0.73w^\ast$ at $\varepsilon=0.2$ (simulation confirms at $0.95w^\ast$), and quotient oscillation death bounds
+both from above, first for the frustrated pattern.
 \end{remark}
 
 \section{Relation to prior work}
@@ -424,15 +479,13 @@ doi:10.1142/S0129183127501786): mass-law scaling of these networks under bond pe
 $G^A$, $G^B$ as cluster topologies and bond percolation as the damage model in experiment 07.
 \end{itemize}
 
-\section{Open items before submission}
+\section{Open items}
 \begin{enumerate}
-\item Check the signed-Laplacian definiteness literature for the $\{0,\pi\}$ baseline (Corollary~\ref{cor:gauge}).
-\item Basins for frustrated patterns beyond rings (odd rings are the $\pi$-flux case of Remark~\ref{rem:gaugecons}).
-\item Second-order (nonlinear) spread for strong inter-cluster damage: experiment 07 shows linear response
-overestimating it beyond $\approx10\%$ damage.
-\item Coupling functions between the two cases: a chaotic or limit-cycle node with phase-like (non-linear) coupling,
-where $h'$ can change sign, is where the rescue effect should reappear beyond Kuramoto (Section~\ref{sec:lorenz}).
-\item Read in full: Nag Chowdhury et al.\ (PRE 2024), Yoon \& Kuehn (arXiv 2602.11981), Menara et al.\ (TCNS 2019).
+\item Basins for frustrated patterns beyond rings.
+\item A proof of the second-order bracket observed in experiment 08(D).
 \end{enumerate}
+Closed since the first draft: signed-Laplacian definiteness literature (Zelazo--B\"urger 2014; Chen--Khong--Georgiou 2016;
+W.~Chen et al.\ 2016), second-order spread (Section~\ref{sec:quad}), limit-cycle nodes (Section~\ref{sec:sl}), reading of
+Nag Chowdhury et al., Yoon \& Kuehn and Menara et al.\ (see \texttt{literature\_check.md}).
 
 \end{document}
