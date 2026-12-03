@@ -51,3 +51,7 @@ Random seeds are fixed in each notebook (2026, 2611, 3003, 404, 505, 606, 707, 8
 | 07 | `07_fractal_percolation.ipynb` | Frustrated 3-cluster splay on Yakubo–Fujiki FSFN clusters (G^B, G^A; the networks of Meera, Samuel & Tiwari, IJMPC 2027) under bond percolation. (A) Splay repulsion rescues signed FSFN clusters, w* inside the bracket, sims 8/8. (B) Damage inside clusters: theory = simulation 90/90, pattern survives to p = 0.1, far below p_c. (C) Damage between clusters: anti-phase pair stays exact, splay spreads 0.32 rad at 5% damage. |
 | 08 | `08_heterogeneous_frequencies.ipynb` | Ring of 6 signed clusters, frustrated (q=2) vs gaugeable (q=3) twist at equal λ⊥. Frequencies constant on cells keep clusters exact; first-order shift identical for both, matches simulation. Gaugeable branch is odd in δω (same fold for ±δω); frustrated is not and folds earlier (1.78 vs 3.38). Past the fold: gaugeable drifts, frustrated relocks into another state. (D) Quadratic term explains exp 07 damage saturation: second order ≤ exact ≤ first order in 28/28. |
 | 09 | `09_stuart_landau.ipynb` | Stuart–Landau nodes. Full diffusive coupling: transverse Floquet exponent = ε × Kuramoto eigenvalue (to 1e-8), threshold exact at all ε. x-only coupling: gaugeable keeps Kuramoto threshold; frustrated threshold drops (0.91 w* at ε=0.1, confirmed by simulation), and oscillation death caps the window from above. |
+
+## License
+
+MIT, see `LICENSE`.
