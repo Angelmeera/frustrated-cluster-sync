@@ -9,14 +9,15 @@ separate synchronized clusters at fixed phase offsets?
 **Main points.**
 * At a cluster pattern θ* the Jacobian is the signed Laplacian of `W* = A ∘ cos Δ` (Menara et al. 2022 for the general
   sign rule). With an almost equitable partition (AEP) it splits into quotient and transverse parts.
-* **Rescue theorem.** Write the network as `A_in + w A_out`. If the links between clusters act attractively in `W*`,
+* **Rescue theorem** (Finsler's lemma on the AEP transverse space). Write the network as `A_in + w A_out`. If the links between clusters act attractively in `W*`,
   the clusters are stable for all `w > w*` iff the intra-cluster part is positive on `ker M`, with explicit two-sided
   bounds on `w*`; otherwise the stable range of `w` is bounded. Uniform links, rings, splays, perfect matchings and the
   triangular J1–J2 120° state (rescue for J2/J1 < 1/6) are corollaries.
 * **Collinear vs non-collinear.** Patterns with offsets in {0, π} (collinear) reduce to in-phase sync of a re-signed
   network by a π (Mattis) gauge and stay exact equilibria under any damage between clusters. Non-collinear patterns
-  (splays, most twisted rings) have `B* = A ∘ sin Δ ≠ 0`: defects between clusters displace them with explicit
-  two-sided bounds, and under frequency disorder their folds are generically asymmetric and earlier, followed by relocking.
+  (splays, most twisted rings) have `B* = A ∘ sin Δ ≠ 0`; on unbalanced networks a rescued pattern must be non-collinear: defects between clusters displace them with explicit
+  two-sided bounds, and under frequency disorder their folds are asymmetric: near the rescue threshold one side folds at
+  `λ⊥²/(4|c₂ u·v|)` with `c₂` from `B*` (saddle-node normal form), followed by relocking.
 
 ## Layout
 
@@ -24,7 +25,7 @@ separate synchronized clusters at fixed phase offsets?
 |---|---|
 | `src/signedsync.py` | Shared module: signed blocks, Laplacians, AEP check and spectrum split, pattern Laplacian and stability, π-gauge, transverse bracket, strict pattern test (`holds_pattern`, `settle_time`), fractal scale-free networks (Yakubo–Fujiki), percolation, Kuramoto simulator, first- and second-order locked-state response. |
 | `tests/` | `python -m pytest tests` (28 tests): every formula in `paper/theory.tex` and the module. |
-| `notebooks/` | One notebook per experiment, numbered 01–10. Run from inside `notebooks/`. |
+| `notebooks/` | One notebook per experiment, numbered 01–11. Run from inside `notebooks/`. |
 | `results/expNN/` | Data (`.npy`/`.npz`) and figures written by notebook NN. |
 | `paper/` | `manuscript.tex/.pdf` (the paper), `theory.tex/.pdf` (statements and proofs), `literature_check.md`. |
 
@@ -36,7 +37,7 @@ python -m pytest tests
 cd notebooks && jupyter notebook
 ```
 
-Random seeds are fixed in each notebook (2026, 2611, 3003, 404, 505, 606, 707, 808, 909 for experiments 01–09; 1010, 2000–2005 and 3000+ for 10).
+Random seeds are fixed in each notebook (2026, 2611, 3003, 404, 505, 606, 707, 808, 909 for experiments 01–09; 1010, 2000–2005 and 3000+ for 10; 4242 for 11).
 A run counts as holding the pattern only if every node ends within 1e-3 rad of its cluster mean and the offsets match
 (within 0.05 rad), after a settling time of 8 e-folds of the slowest mode (200–3000 time units).
 
@@ -59,6 +60,7 @@ A run counts as holding the pattern only if every node ends within 1e-3 rad of i
 | 08 | `08_heterogeneous_frequencies.ipynb` | Ring of 6 signed clusters, non-collinear (q=2) vs collinear (q=3) twist at equal λ⊥. Frequencies constant on cells keep clusters exact; first-order shift identical for both, matches simulation. Gaugeable branch is odd in δω (same fold for ±δω); frustrated is not and folds earlier (1.78 vs 3.38). Past the fold: gaugeable drifts, frustrated relocks into another state. (D) The ordering second order ≤ exact ≤ first order seen in 28/28 FSFN cases does not hold in general and is not used in the paper. |
 | 09 | `09_stuart_landau.ipynb` | Stuart–Landau nodes. Full diffusive coupling: transverse Floquet exponent = ε × Kuramoto eigenvalue (to 1e-8), threshold exact at all ε. x-only coupling: gaugeable keeps Kuramoto threshold; frustrated threshold drops (0.91 w* at ε=0.1, confirmed by simulation), and oscillation death caps the window from above. |
 | 10 | `10_revision_checks.ipynb` | Checks for the revision. (A) Rescue theorem on 400 random signed AEPs: criterion right in 399/400 (the other is marginal, λ⊥ ≡ 0), exact w* inside the Weyl/Schur bounds in 349/349; a perfect matching of triangles is rescued (w* = 0.5); triangular J1–J2 120° state stable for J2/J1 < 0.1686 at L = 24 (→ 1/6). (B) FSFN fragmentation is class-independent: splay and anti-phase pair both survive p = 0 with 4 links per node, both go neutral when the inter-cluster graph splits. (C) Same W*, q=2 vs q=3: every single defect displaces the non-collinear pattern (‖P⊥r‖ as predicted), none moves the collinear one. (D) Folds on rings of 6 and 8, attractive and signed cells: non-collinear folds first in every direction, asymmetric (up to 1.8), relocks in 20/24; collinear symmetric to 1e-3. |
+| 11 | `11_fold_normal_form.ipynb` | Fold asymmetry theorem. (A) J1–J2: 120° state is the classical ground state only for J2/J1 < 1/8 (Luttinger–Tisza), transversely stable for J2/J1 < 1/6 (stiffness 3J1/2 − 9J2). (B) At finite margin, the second-order Jacobian L0 + sL1 + s²L2 predicts the ± fold gap of exp 10 D with correlation 0.96 and the side that folds first in 94% of 120 directions. (C) Near the rescue threshold, non-collinear splays fold on one side at λ²/(4|c2 u·v|) (exact/predicted 0.98–1.14 at λ = 0.001), the other side 23× to 3.6×10⁵ later; collinear pairs fold symmetrically, independent of λ. |
 
 ## License
 
