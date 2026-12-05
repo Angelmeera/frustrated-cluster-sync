@@ -2,7 +2,15 @@
 
 Question: is "repulsion between clusters stabilizes synchrony inside clusters whose own (signed) coupling cannot synchronize them" already published?
 
-Answer: not found. Closest work and how ours differs:
+> **Superseded (5 Dec 2026).** The adversarial review of 3 Dec found close prior art that this check missed: Menara et al.,
+> Nat. Commun. 13, 4721 (2022) (cos-weighted pattern Laplacian with the sign rule); Ermentrout (1992); Bronski & DeVille
+> (2014); Okuda (1993) and Kori & Kuramoto (2001) on cluster states; Schaub et al. (2016) Eqs. 39–40 and Tiberi et al.
+> (2017) for the AEP split; the triangular J1–J2 120° state and Dey, Andrade & Vojta, PRB (2020) for the damage
+> dichotomy; Chernyshev & Zhitomirsky (2006); Watanabe & Strogatz; Medvedev & Tang (2015). The manuscript is reframed
+> accordingly: the general rescue theorem, the explicit signed-AEP formulas and the non-collinear (B* ≠ 0) effects are
+> what remains new. The table below is kept as the record of the first check.
+
+Answer (30 Nov, superseded): not found. Closest work and how ours differs:
 
 | Work | What it does | Difference from ours |
 |---|---|---|

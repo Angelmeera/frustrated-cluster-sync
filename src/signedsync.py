@@ -271,13 +271,25 @@ def cluster_metrics(theta: np.ndarray, partition) -> dict:
             "mean_phases": np.angle(np.array(means))}
 
 
-def holds_pattern(theta: np.ndarray, partition, phases, coh: float = 0.99, tol: float = 0.05) -> bool:
-    """True if every cluster is coherent and the cluster phases match `phases` up to a
-    global rotation (each offset within tol)."""
+def holds_pattern(theta: np.ndarray, partition, phases, spread_tol: float = 1e-3, tol: float = 0.05) -> bool:
+    """True if every node is within spread_tol rad of its cluster's circular mean and the cluster phases match
+    `phases` up to a global rotation (each offset within tol). This is the synchronization criterion used
+    throughout the paper (spread_tol = 1e-3 rad)."""
+    if max_intra_spread(theta, partition) >= spread_tol:
+        return False
     m = cluster_metrics(theta, partition)
     target = np.angle(np.exp(1j * (np.asarray(phases) - phases[0])))
     err = np.abs(np.angle(np.exp(1j * (m["offsets"] - target))))
-    return bool(m["min_intra_order"] > coh and err.max() < tol)
+    return bool(err.max() < tol)
+
+
+def settle_time(A: np.ndarray, theta: np.ndarray, base: float = 200.0, cap: float = 3000.0, efolds: float = 8.0) -> float:
+    """Integration time: at least `efolds` e-folding times of the slowest non-rotational linear mode of the
+    target pattern (so slowly converging or slowly diverging states are resolved), between base and cap."""
+    ev = np.sort(np.linalg.eigvalsh(pattern_laplacian(A, theta)))
+    ev = np.delete(ev, np.argmin(np.abs(ev)))
+    slow = np.min(np.abs(ev)) if ev.size else 1.0
+    return float(np.clip(efolds / max(slow, 1e-12), base, cap))
 
 
 def wrapped_spread(theta: np.ndarray) -> float:

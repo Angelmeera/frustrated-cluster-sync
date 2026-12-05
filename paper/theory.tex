@@ -39,6 +39,15 @@ Timofeyev \& Patania's $\delta$. Experiments 01--07 in \texttt{work/notebooks} t
 scale-free clusters under bond percolation, and show that linear (Lorenz-type) coupling has no analogue of the effect.
 \end{abstract}
 
+
+\paragraph{Revision status (2026-12-05).} After the adversarial review the paper is reframed (see \texttt{manuscript.tex}).
+At the linear level $L(\theta^\ast)$ is the signed Laplacian of $W^\ast=A\circ\cos\Delta$, so the ``frustrated'' patterns are
+not linearly irreducible; they are now called \emph{non-collinear} (offsets outside $\{0,\pi\}$, $B^\ast=A\circ\sin\Delta\ne0$)
+and the gaugeable ones \emph{collinear}. The general rescue theorem (both directions, with bounds) is Theorem~1 of the
+manuscript. Fragmentation tolerance is class-independent (manuscript, Corollary on fragmentation): claim (C4) is restricted
+to inter-cluster damage. Closest prior art to credit: Menara et al., Nat.\ Commun.\ 13, 4721 (2022); Ermentrout (1992);
+Bronski \& DeVille (2014); Okuda (1993); Kori \& Kuramoto (2001); Schaub et al.\ (2016) Eqs.~39--40; Tiberi et al.\ (2017).
+
 \paragraph{Main claims and what is not claimed.}
 \begin{enumerate}[label=(C\arabic*)]
 \item Theorem~\ref{thm:split}: AEP split of the pattern Laplacian for arbitrary signs (signed version of Timofeyev \& Patania).
@@ -221,7 +230,8 @@ stable iff
 \[
 c<0\qquad\text{and}\qquad w>\frac{-\mu_{\min}}{-2mc}\quad(\text{when }\mu_{\min}<0).
 \]
-For $c=0$ all quotient eigenvalues vanish and the pattern is only neutrally stable.
+For $c=0$ the links between cells drop out of $L(\theta^\ast)$: the quotient eigenvalues vanish and the transverse ones are
+those of the cells alone, so the pattern is at best neutral and is unstable when $\mu_{\min}<0$.
 \end{corollary}
 \begin{proof}
 Each cell has two neighbours at phase distances $\pm2\pi q/k$, so the sines in \eqref{eq:quotient-eq} cancel and both
@@ -280,14 +290,15 @@ $P_\perp\mathrm{blkdiag}(L_p+s_pI)P_\perp-P_\perp CP_\perp$; apply Weyl's inequa
 Two cells of size $m$ with the same block, anti-phase, joined by $-wB$ with $B$ an $r$-regular $0/1$ biadjacency
 matrix: the rescue threshold satisfies $-\mu_{\min}/r\le w^\ast\le-\mu_{\min}/(r-\sigma_2(B))$, where $\sigma_2(B)$ is the
 largest singular value of $P_\perp BP_\perp$. If $\sigma_2(B)=r$ and the block Laplacian is not positive on the singular
-pairs $(x,y)$ with $\tilde By=rx$, $\tilde B^\top x=ry$, no $w$ rescues the clusters (e.g.\ $r=1$, a perfect matching).
+pairs $(x,y)$ with $\tilde By=rx$, $\tilde B^\top x=ry$, no $w$ rescues the clusters. For a perfect matching $\Pi$ this reads: rescue iff $L_1+\Pi^\top L_2\Pi\succ0$ on $\one^\perp$
+(it can hold: two triangles with one repulsive link each, matched suitably, are rescued at $w^\ast=0.5$).
 \end{corollary}
 
 \begin{remark}[Experiment 06]
 Two signed Toeplitz blocks with $v/u=-1.5$ ($m=6$, $\mu_{\min}\approx-2.04$). The bracket held for 150/150 sparse networks and
 500/500 mixed-sign AEPs (453 with some attractive inter-cell links). The uniform formula is exact only for $r=m$; at $r=4$
 the exact $w^\ast$ ranged over $0.555$--$0.843$ against $0.510$, and for mixed-sign links it called stability correctly in
-$64\%$ of cases. No rescue occurred for all perfect matchings, 8/25 networks at $r=2$ and 1/25 at $r=3$; the
+$64\%$ of cases. No rescue occurred for all 25 perfect matchings of these two identical blocks (not a general rule, see the corollary), 8/25 networks at $r=2$ and 1/25 at $r=3$; the
 singular-pair criterion of Corollary~\ref{cor:sparse} predicted this in 150/150. Simulations at $0.85w^\ast$ and $1.15w^\ast$
 agreed in 40/40 runs.
 \end{remark}
@@ -391,7 +402,8 @@ the offsets move while the quotient locks and the transverse spectrum stays posi
 to first order, for both classes.
 (c) If $\theta^\ast$ is gaugeable, $\theta\mapsto2\theta^\ast-\theta$ maps locked states for $\delta\omega$ to locked states for
 $-\delta\omega$: the branch is odd and folds at the same amplitude along $\pm\delta\omega$. For frustrated patterns $Q\ne0$
-and neither holds.
+and generically neither holds. The exception is an automorphism $\rho$ of the network with $-\theta^\ast\circ\rho=\theta^\ast$
+(mod rotation) and $\delta\omega\circ\rho=\delta\omega$; then the two folds coincide.
 \end{proposition}
 \begin{proof}
 (a) As in Lemma~\ref{lem:eq}. (b) Implicit function theorem; $L(\theta^\ast)$ commutes with $P_\perp$. (c) $\sin$ is odd and
@@ -403,8 +415,9 @@ Ring of six cells of ten nodes (complete, $30\%$ repulsive), $q=2$ (frustrated) 
 $\lambda_\perp=2$. (a) Spread $<10^{-6}$. (b) Identical first-order shifts, within $1\%$ of simulation up to rms $0.6$.
 (c) Over 20 directions and both signs, gaugeable folds agree for $\pm\delta\omega$ to $10^{-2}$, frustrated ones differ by up to
 $0.87$; mean fold $1.78$ (frustrated) against $3.38$ (gaugeable). Past the fold the gaugeable pattern drifts and the
-frustrated one relocks with jumps of $\approx\pi$. (D) Under inter-cell damage of the FSFN splay (Remark~\ref{rem:fractal}),
-$d_1+L^+Q(d_1)\le$ exact $\le d_1$ in the spread, in 28/28 networks (observed, not proved).
+frustrated one relocks with jumps of $\approx\pi$. (D) The observed ordering $d_1+L^+Q(d_1)\le$ exact $\le d_1$ under
+inter-cell damage of the FSFN splay is \emph{withdrawn}: it fails on rings (15/40 and 18/40 violations for $k=6$, $q=2$), and
+the 28/28 count used $L_A$ instead of $L_0$. With $L_0$ the first-order error is $-15\%$ to $-38\%$ (review, 2026-12-03).
 \end{remark}
 
 \section{Chaotic nodes with linear coupling}\label{sec:lorenz}
@@ -422,8 +435,10 @@ $\kappa=\sigma(\mu+s_p)$ \emph{along the quotient trajectory}, not along the fre
 \begin{remark}[No rescue by sign flip]
 Here $s_p$ has the sign of the inter-cell weights: repulsion always lowers $\kappa$. The Kuramoto rescue
 (Corollary~\ref{cor:two}) relies on the factor $\cos(\theta_p^*-\theta_q^*)=-1$, i.e.\ on a coupling function $h$
-with $h'(\Delta)<0$ at the pattern. Linear coupling has $h'\equiv1$, so a repulsive link can never act as a
-stabilising one.
+with $h'(\Delta)<0$ at the pattern. Linear coupling has $h'\equiv1$, so a repulsive link never acts as a stabilising one
+\emph{at fixed quotient trajectory}. Repulsion can still rescue by changing the quotient: with $\mu_{\min}=-1.76$ it drove
+the clusters to oscillation death and synchronised them in 16/16 runs (review, 2026-12-03). The earlier claim "never
+rescues" is withdrawn.
 \end{remark}
 
 \begin{remark}[Experiment 04: Lorenz, $\Gamma=\mathrm{diag}(1,0,0)$]
@@ -482,7 +497,7 @@ $G^A$, $G^B$ as cluster topologies and bond percolation as the damage model in e
 \section{Open items}
 \begin{enumerate}
 \item Basins for frustrated patterns beyond rings.
-\item A proof of the second-order bracket observed in experiment 08(D).
+\item (Dropped) the second-order bracket of experiment 08(D) is false in general; see the remark.
 \end{enumerate}
 Closed since the first draft: signed-Laplacian definiteness literature (Zelazo--B\"urger 2014; Chen--Khong--Georgiou 2016;
 W.~Chen et al.\ 2016), second-order spread (Section~\ref{sec:quad}), limit-cycle nodes (Section~\ref{sec:sl}), reading of

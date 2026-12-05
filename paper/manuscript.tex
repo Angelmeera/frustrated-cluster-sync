@@ -22,120 +22,118 @@
 \newcommand{\one}{\mathbf{1}}
 \newcommand{\col}{\operatorname{col}}
 \newcommand{\Ls}{L^{\ast}}
-\newcommand{\open}[1]{\textcolor{red}{[Open item: #1]}}
 \newcommand{\fix}[1]{\textcolor{blue}{[To do: #1]}}
 
-\title{Frustrated cluster synchronization in networks with attractive and repulsive couplings}
+\title{Repulsion-rescued cluster synchronization in signed oscillator networks:\\ collinear and non-collinear patterns}
 \author[1]{\fix{author list and order}}
 \author[2]{Aditya Kumar Tiwari}
 \affil[1]{\fix{affiliations}}
 \affil[2]{Department of Information Technology, Indian Institute of Information Technology Lucknow, Lucknow 226002, India}
-\date{Draft, 1 December 2026}
+\date{Revised draft, 5 December 2026}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-Networks of oscillators that both attract and repel each other can split into synchronized clusters held at fixed
-phase offsets. We give a spectral theory for the stability of such patterns in the Kuramoto model on signed networks.
-The relevant operator is not the signed Laplacian but a \emph{pattern Laplacian} whose weights are rescaled by the
-cosine of the phase offset between clusters. When the clusters form an almost equitable partition, its spectrum splits
-exactly into a quotient part and a transverse part. A $\pi$-gauge symmetry shows that every pattern whose offsets are
-$0$ or $\pi$, such as two anti-phase clusters, is in-phase synchronization of a re-signed network in disguise. The
-genuinely new cases are \emph{frustrated} patterns, with offsets outside $\{0,\pi\}$: splay states and twisted rings
-of clusters. For these we derive explicit stability conditions, including a threshold above which repulsion between
-clusters synchronizes clusters whose own signed coupling cannot; a two-sided bound for sparse, uneven or mixed-sign
-links between clusters, with an exact criterion for when no repulsion suffices; and a robustness result: frustrated
-patterns survive the fragmentation of the clusters themselves, but are displaced, linearly in the partition error, when
-links between clusters are damaged, whereas gaugeable patterns are not. Beyond linear order the classes differ by a
-quadratic term that only frustrated patterns have: it curbs their displacement under damage and makes their tolerance of
-frequency disorder depend on its sign. Numerical experiments on rings of clusters and on hierarchical fractal
-scale-free clusters under bond percolation confirm each prediction. The rescue threshold carries over exactly to
-Stuart--Landau oscillators with full diffusive coupling, shifts and is cut off by oscillation death under coupling
-through one variable, and is absent for chaotic Lorenz nodes with linear coupling.
+Networks of identical phase oscillators with attractive and repulsive links can split into synchronized clusters held
+at fixed phase offsets. The linearization at such a pattern is the signed Laplacian of the cosine-weighted coupling
+$W^\ast=A\circ\cos\Delta$, a fact known from network control and from cluster-state theory; with an almost equitable
+partition it splits into a quotient part and a transverse part. We use this reduction to answer one question exactly:
+when can repulsion between clusters synchronize clusters whose own signed coupling cannot? We prove a criterion that is
+necessary and sufficient: if the cosine-weighted links between clusters form a positive semidefinite operator $M$ on the
+transverse space, rescue is possible if and only if the clusters' own Laplacian is positive definite on $\ker M$; the
+rescuing coupling strengths then form an interval $(w^\ast,\infty)$, with explicit two-sided bounds on $w^\ast$. The
+criterion gives closed-form thresholds for twisted rings and splay states of clusters, explains when sparse links
+(perfect matchings) can or cannot rescue, recovers the $J_2/J_1=1/6$ stability limit of the 120$^\circ$ state of the
+triangular XY antiferromagnet, and shows that surviving the complete fragmentation of the clusters depends only on the
+graph of links between them. Linear stability does not distinguish \emph{collinear} patterns (offsets $0$ or $\pi$,
+which a $\pi$-gauge maps to in-phase synchrony) from \emph{non-collinear} ones. What does is the sine-weighted coupling
+$B^\ast=A\circ\sin\Delta$, which vanishes exactly for collinear patterns. We show that every single defect on a link
+between non-collinear clusters displaces the pattern, by a first-order amount bounded on both sides, while collinear patterns stay
+exact equilibria under any such damage; and that with identical linear response, non-collinear patterns lose locking
+earlier and asymmetrically under frequency disorder and usually relock rather than drift. We test each statement numerically,
+including on hierarchical fractal scale-free clusters, and show that the rescue threshold carries over exactly to the
+transverse dynamics of isochronous Stuart--Landau oscillators but not to linearly coupled chaotic nodes, where repulsion
+synchronizes clusters only through oscillation death.
 \end{abstract}
 
 \section{Introduction}
 
 Cluster synchronization, in which a network splits into groups that each move in unison, is the generic outcome of
-coupling oscillators on a network with structure~\cite{Pecora2014,Sorrentino2016}. Its stability is usually analysed
-for in-phase states and attractive couplings, where the network Laplacian is positive semidefinite and the partition into
-clusters comes from symmetries~\cite{Pecora2014,Sorrentino2016} or from equitable and almost equitable
-partitions~\cite{Cardoso2007,Schaub2016,Timofeyev2025}. Timofeyev and Patania recently showed that almost equitable
-partitions (AEPs) and their perturbations, $\delta$-quasi-equitable partitions, organize cluster synchronization through
-the eigenvectors of the graph Laplacian~\cite{Timofeyev2025}.
+coupling oscillators on a structured network~\cite{Pecora2014,Sorrentino2016}. The partition into clusters may come from
+symmetries~\cite{Pecora2014,Sorrentino2016} or from equitable and almost equitable partitions
+(AEPs)~\cite{Cardoso2007,Schaub2016,Tiberi2017,Timofeyev2025}, and the stability analysis then splits into a quotient
+problem, for the clusters moving relative to each other, and transverse problems, for nodes leaving their
+cluster~\cite{Schaub2016,Tiberi2017,LuLiuChen2010,Menara2019}. Many interaction networks also contain repulsive links:
+inhibitory synapses, antagonistic ties, contrarian agents~\cite{Hong2011,Hong2012,Altafini2013}. Repulsion can enhance
+global synchrony~\cite{Leyva2006}, create clusters~\cite{NagChowdhury2024,Anderson2012}, or stop oscillation
+altogether~\cite{Hens2013}.
 
-Many real interaction networks also contain repulsive links: inhibitory synapses, antagonistic social ties, contrarian
-agents~\cite{Hong2011,Hong2012,Altafini2013}. Repulsion changes the picture qualitatively. Sparse repulsive links can
-enhance global synchrony~\cite{Leyva2006}, attractive groups that repel each other settle on neutrally stable
-configurations~\cite{Anderson2012}, repulsive spanning trees create clusters~\cite{NagChowdhury2024}, and repulsive
-links can stop oscillation altogether~\cite{Hens2013}. Solis-Perales et al.\ designed signed Laplacians with mixed
-couplings that still guarantee complete in-phase synchronization~\cite{SolisPerales2025}. Yoon and Kuehn showed that
-antipodal and rotating-wave states are hard to stabilize on static signed networks~\cite{Yoon2026}, and Menara et al.\
-gave sufficient conditions for cluster synchronization of heterogeneous Kuramoto oscillators~\cite{Menara2019}.
+For Kuramoto oscillators the linearization at a phase-locked pattern $\theta^\ast$ is the signed Laplacian of the
+cosine-weighted matrix $W^\ast_{ij}=A_{ij}\cos(\theta^\ast_j-\theta^\ast_i)$. This is classical:
+Ermentrout~\cite{Ermentrout1992} showed that a locked state is stable when every weight $a_{ij}H'(\Delta_{ij})$ is
+nonnegative on a connected graph; Bronski and DeVille~\cite{BronskiDeVille2014} counted unstable directions from the
+negative weights of exactly this matrix; and Menara et al.~\cite{Menara2022} used it to design networks that stabilize
+prescribed phase patterns, choosing $A_{ij}>0$ when $|\theta^\ast_j-\theta^\ast_i|<\pi/2$ and $A_{ij}<0$ otherwise. In
+cluster states of globally coupled oscillators the transverse (``splitting'') eigenvalue of a cluster is a sum of
+coupling-function derivatives over the other clusters~\cite{Okuda1993,Golomb1992,KoriKuramoto2001,Orosz2009}, which is
+the shift $s_p$ that appears below. And in frustrated magnetism the same operator governs the 120$^\circ$ order of the
+triangular antiferromagnet~\cite{Jolicoeur1990}, where non-collinear order responds to defects and anharmonicities in ways
+that collinear order does not~\cite{Henley1989,Dey2020,Chernyshev2006}.
 
-Here we ask when a signed network holds \emph{identical} Kuramoto oscillators in separate, persistently synchronized
-clusters at fixed phase offsets, and how to design such networks. Three observations shape the answer.
-\begin{enumerate}[label=(\roman*)]
-\item The stability of a cluster pattern is governed by the Hessian of the Kuramoto potential, a Laplacian with weights
-$A_{ij}\cos(\theta^\ast_j-\theta^\ast_i)$. This linearization is standard (it is the Jacobian used by Yoon and
-Kuehn~\cite{Yoon2026}); what matters here is that it depends on the pattern. A repulsive link between clusters more than a quarter cycle apart acts
-attractively in it. So the in-phase spectrum, which is what signed-Laplacian designs certify~\cite{SolisPerales2025},
-can say ``unstable'' for a network whose cluster pattern is stable.
-\item With an AEP this pattern Laplacian splits exactly into a quotient part (clusters moving relative to each other)
-and a transverse part (nodes leaving their cluster), for arbitrary signs (Theorem~\ref{thm:split}).
-\item Shifting every node of a cluster by $\pi$ is a symmetry of sine coupling once the signs of that cluster's external
-links are flipped (Lemma~\ref{lem:gauge}). Every pattern with offsets in $\{0,\pi\}$ therefore reduces to in-phase
-synchronization of a re-signed network, which is the setting of structurally balanced networks~\cite{Schaub2016,Altafini2013}
-and of signed-Laplacian definiteness~\cite{Zelazo2014}. We call the remaining patterns \emph{frustrated}.
-\end{enumerate}
+We build on these ingredients and ask a sharper question: \emph{when can repulsion between clusters synchronize clusters
+whose own signed coupling cannot?} The answer (Theorem~\ref{thm:rescue}) is exact in both directions and is the main
+result of this paper. It reduces to a positivity test of the clusters' own Laplacian on the kernel of the cosine-weighted
+links between clusters, gives the rescue threshold as the end point of an interval with two-sided bounds, and yields
+closed-form thresholds for uniform links. We then separate what linear stability cannot see. A $\pi$-gauge, the Mattis
+gauge of spin systems~\cite{Mattis1976}, maps every \emph{collinear} pattern (offsets $0$ or $\pi$) to in-phase
+synchronization of a re-signed network, so collinear and non-collinear patterns share the same linear theory. They differ
+through the sine-weighted coupling $B^\ast=A\circ\sin\Delta$, which vanishes exactly for collinear patterns: it
+displaces non-collinear patterns under single defects (Proposition~\ref{prop:defects}) and makes their response to
+frequency disorder asymmetric beyond first order (Proposition~\ref{prop:freq}). These are the oscillator counterparts of
+known effects in non-collinear magnets~\cite{Henley1989,Dey2020,Chernyshev2006}; here they come with explicit bounds on
+networks with almost equitable partitions.
 
-Our contributions concern frustrated patterns. We give their quotient and transverse spectra in closed form for uniform
-links between clusters (Sec.~\ref{sec:frustrated}), including a \emph{rescue threshold}: enough repulsion between
-clusters synchronizes clusters whose own signed coupling is unstable. For non-uniform links we prove a two-sided bound
-and an exact criterion for when no amount of repulsion helps (Sec.~\ref{sec:nonuniform}). We then show that frustrated
-and gaugeable patterns respond oppositely to damage: frustrated patterns tolerate destruction of the clusters'
-own links far beyond the percolation threshold, but are displaced, linearly in Timofeyev and Patania's $\delta$, by
-damage to the links between clusters, to which gaugeable patterns are immune (Sec.~\ref{sec:damage}). We test this on
-hierarchical fractal scale-free networks~\cite{Yakubo2022,Meera2027} under bond percolation. Finally, the effect does not
-carry over to chaotic nodes with linear coupling, but it does to Stuart--Landau oscillators (Sec.~\ref{sec:lorenz}).
-For heterogeneous frequencies we show that the two classes agree to first order and differ at second order
-(Sec.~\ref{sec:freq}).
+We use ``collinear'' and ``non-collinear'' rather than ``frustrated'': frustration in the sense of Toulouse and
+Villain~\cite{Toulouse1977,Villain1977} is a property of the signed network (an unbalanced cycle), whereas our
+distinction is a property of the pattern. A balanced ring can carry a non-collinear twist, and an unbalanced one can carry
+a collinear pattern.
 
-\paragraph{Relation to the closest work.}
-Nag Chowdhury, Anwar and Ghosh~\cite{NagChowdhury2024} showed that a repulsive spanning tree in an attractively coupled
-network of Stuart--Landau oscillators produces two antisynchronized clusters, and analysed them with a master stability
-function on a quotient network. Their clusters are half a cycle apart, so in our terms they are gaugeable. Yoon and
-Kuehn~\cite{Yoon2026} studied block networks with uniform weights inside and between blocks: antipodal states are
-generically unstable, except for two blocks, which is again a gaugeable case, and splay states of three or more blocks
-were set aside because all-to-all coupling makes them neutral. Proposition~\ref{prop:a2a} treats splay states with sparse,
-regular repulsion between clusters and signed coupling inside them; the three-cluster splay is isolated and stable, and for
-$k\ge4$ we find the $k-3$ neutral directions beyond global rotation, matching the neutral manifold of Anderson et al.~\cite{Anderson2012}. Their rotating waves on circulant band networks are patterns of single
-oscillators, so the transverse problem that is our focus is empty there. Corollary~\ref{cor:ring} does not cover their
-band networks, since it has links only between neighbouring cells; for $m=1$ it reduces to the classical circulant
-computation. Menara et al.~\cite{Menara2019} assume the same external equitable structure as our AEP, but with positive
-weights and heterogeneous frequencies, and their sufficient conditions require coupling inside clusters to dominate
-coupling between them. We work in the complementary regime: identical oscillators, signed weights, offsets other than
-$0$ and $\pi$, exact (necessary and sufficient) spectra, and repulsion between clusters that stabilizes, rather than
-perturbs, synchrony inside them.
+\paragraph{Relation to the closest work.} Menara et al.~\cite{Menara2022} introduced the cosine-scaled Laplacian and the
+sign rule for pattern design; we add an exact criterion for when repulsion between clusters can stabilize clusters that
+are unstable on their own, and resolve it by an AEP. Bronski and DeVille~\cite{BronskiDeVille2014} also used the
+large-coupling restriction to a kernel; our Theorem~\ref{thm:rescue} adds the converse, monotonicity and quantitative
+bounds. Schaub et al.~\cite{Schaub2016}, Tiberi et al.~\cite{Tiberi2017} and Lu, Liu and Chen~\cite{LuLiuChen2010} showed
+that external equitable partitions split the linearization for weights of either sign (our Lemma~\ref{lem:split}). Yoon
+and Kuehn~\cite{Yoon2026} computed intra-block eigenvalues for block networks with uniform signed weights, which our
+Corollary~\ref{cor:uniform} extends to arbitrary signed blocks and sparse links. Nag Chowdhury et al.~\cite{NagChowdhury2024}
+obtained two antisynchronized clusters from repulsive spanning trees; these are collinear in our terms. Menara et
+al.~\cite{Menara2019} gave sufficient conditions for cluster synchronization with positive weights, in which coupling
+inside clusters must dominate. The neutral directions of splay states of four or more clusters are those of
+Watanabe--Strogatz theory~\cite{WatanabeStrogatz1994} and of Anderson et al.~\cite{Anderson2012}. Rings of complete
+clusters with uniform links are circulant graphs, so their twisted states are classical twisted
+states~\cite{Wiley2006,MedvedevTang2015,Delabays2019}.
 
-\section{Model, pattern Laplacian and almost equitable partitions}\label{sec:model}
+\section{Model, reduction and the two pattern classes}\label{sec:model}
 
-Let $A\in\R^{n\times n}$ be symmetric with zero diagonal and entries of either sign, and $L(A)=D-A$ with
-$D=\operatorname{diag}(A\one)$ its signed Laplacian. We study identical Kuramoto oscillators~\cite{Kuramoto1984}
+Let $A\in\R^{n\times n}$ be symmetric with zero diagonal and entries of either sign, and $L(A)=\operatorname{diag}(A\one)-A$
+its signed Laplacian. We study identical Kuramoto oscillators~\cite{Kuramoto1984}
 \begin{equation}\label{eq:kuramoto}
-\dot\theta_i=\omega+\sigma\sum_{j}A_{ij}\sin(\theta_j-\theta_i),\qquad\sigma>0 .
+\dot\theta_i=\omega+\sigma\sum_{j}A_{ij}\sin(\theta_j-\theta_i),\qquad\sigma>0 ,
 \end{equation}
-In the frame rotating at $\omega$ this is a gradient flow $\dot\theta=-\nabla V$ with
-$V(\theta)=-\tfrac\sigma2\sum_{i,j}A_{ij}\cos(\theta_j-\theta_i)$ and $\nabla^2V(\theta)=\sigma L(\theta)$, where the
-\emph{pattern Laplacian} is
-\begin{equation}\label{eq:patternL}
-L(\theta):=L\big(W(\theta)\big),\qquad W(\theta)_{ij}=A_{ij}\cos(\theta_j-\theta_i).
+a gradient flow in the rotating frame with potential $V(\theta)=-\tfrac\sigma2\sum_{i,j}A_{ij}\cos(\theta_j-\theta_i)$.
+At a locked state $\theta^\ast$ define
+\begin{equation}\label{eq:WB}
+W^\ast_{ij}=A_{ij}\cos(\theta^\ast_j-\theta^\ast_i),\qquad B^\ast_{ij}=A_{ij}\sin(\theta^\ast_j-\theta^\ast_i).
 \end{equation}
-A phase-locked state $\theta^\ast$ is stable (modulo the global rotation) if $L(\theta^\ast)$ is positive semidefinite
-with kernel $\operatorname{span}\{\one\}$; since the flow is a gradient, it is then a strict local minimum of $V$ up to
-rotation, and it is linearly unstable if $L(\theta^\ast)$ has a negative eigenvalue. $L(A)$ equals $L(\theta)$ only at
-the in-phase state.
+The Jacobian is $-\sigma\Ls$ with $\Ls=L(W^\ast)$, the \emph{pattern Laplacian}. Since the flow is a gradient,
+$\theta^\ast$ is stable modulo rotation iff $\Ls\succeq0$ with kernel $\operatorname{span}\{\one\}$, and unstable if $\Ls$
+has a negative eigenvalue. In the co-moving variable $\psi=\theta-\theta^\ast$ the dynamics read exactly
+\begin{equation}\label{eq:psi}
+\dot\psi_i=\sigma\sum_jW^\ast_{ij}\sin(\psi_j-\psi_i)+\sigma\sum_jB^\ast_{ij}\cos(\psi_j-\psi_i),
+\end{equation}
+so a pattern is in-phase synchrony of the signed network $W^\ast$ plus a phase-lag field $B^\ast$. Linear stability sees
+only $W^\ast$; everything else that distinguishes patterns enters through $B^\ast$.
 
 \begin{definition}[Signed AEP]
 A partition $\pi=\{V_1,\dots,V_k\}$ with indicator matrix $P\in\{0,1\}^{n\times k}$ and $n_p=|V_p|$ is an AEP of $A$ if
@@ -143,427 +141,476 @@ for all $p\ne q$ there is $d_{pq}\in\R$ with $\sum_{j\in V_q}A_{ij}=d_{pq}$ for 
 $L(A)P=PL_\pi$ with $L_\pi=(P^\top P)^{-1}P^\top L(A)P$. Signs are unrestricted, and $n_pd_{pq}=n_qd_{qp}$.
 \end{definition}
 
-For cluster phases $\varphi\in\R^k$ let $\theta^\ast=P\varphi$ and $c_{pq}=\cos(\varphi_q-\varphi_p)$.
+For cluster phases $\varphi\in\R^k$ let $\theta^\ast=P\varphi$, $c_{pq}=\cos(\varphi_q-\varphi_p)$ and
+$s_{pq}=\sin(\varphi_q-\varphi_p)$. Let $X=\col(P)^\perp$ be the transverse space (zero sum on every cell) and $P_\perp$
+the orthogonal projector onto it.
 
-\begin{lemma}[Cluster equilibria]\label{lem:eq}
-If $\pi$ is an AEP of $A$, then $\theta^\ast=P\varphi$ is an equilibrium of \eqref{eq:kuramoto} in the rotating frame iff
-$\sum_{q\ne p}d_{pq}\sin(\varphi_q-\varphi_p)=0$ for every $p$.
+\begin{lemma}[Equilibria and split~\cite{Schaub2016,Tiberi2017,LuLiuChen2010}]\label{lem:split}
+Let $\pi$ be an AEP of $A$. (a) $\theta^\ast=P\varphi$ is an equilibrium iff $\sum_{q\ne p}d_{pq}s_{pq}=0$ for every $p$.
+(b) $\pi$ is an AEP of $W^\ast$, so $\Ls P=P\Ls_\pi$ with $(\Ls_\pi)_{pq}=-d_{pq}c_{pq}$ for $p\ne q$. Both $\col(P)$ and $X$
+are invariant under $\Ls$, $\Ls_\pi$ has real spectrum, and $\theta^\ast$ is stable iff $\Ls_\pi$ has a simple zero
+eigenvalue and $k-1$ positive ones and $\Ls$ is positive definite on $X$. We write $\lambda_\perp=\min\operatorname{spec}(\Ls|_X)$.
 \end{lemma}
 \begin{proof}
-For $i\in V_p$, links inside $V_p$ contribute $\sin0=0$, and links into $V_q$ contribute $d_{pq}\sin(\varphi_q-\varphi_p)$,
-independently of $i$.
+Inside a cell $\sin0=0$; into $V_q$ each node of $V_p$ sees $d_{pq}s_{pq}$, and the factor $c_{pq}$ depends only on the
+cells. $N\Ls_\pi$ with $N=\operatorname{diag}(n_p)$ is symmetric, and $X$ is invariant because $\Ls$ is symmetric.
 \end{proof}
 
-\begin{lemma}[Inheritance]\label{lem:inherit}
-If $\pi$ is an AEP of $A$, it is an AEP of $W(\theta^\ast)$ with inter-cell sums $d_{pq}c_{pq}$, so
-$\Ls:=L(\theta^\ast)$ satisfies $\Ls P=P\Ls_\pi$ with $(\Ls_\pi)_{pq}=-d_{pq}c_{pq}$ ($p\ne q$) and
-$(\Ls_\pi)_{pp}=\sum_{q\ne p}d_{pq}c_{pq}$.
-\end{lemma}
-\begin{proof}
-The factor $\cos(\theta^\ast_j-\theta^\ast_i)=c_{pq}$ depends only on the cells of $i$ and $j$.
-\end{proof}
-
-\begin{theorem}[Quotient/transverse split]\label{thm:split}
-Let $\pi$ be an AEP of $A$ and $\theta^\ast=P\varphi$ an equilibrium. Then $\col(P)$ and $\col(P)^\perp$ are invariant
-under $\Ls$, $\operatorname{spec}(\Ls)=\operatorname{spec}(\Ls_\pi)\cup\operatorname{spec}(\Ls|_{\col(P)^\perp})$, the
-eigenvalues of $\Ls_\pi$ are real, and $\theta^\ast$ is stable iff (a) $\Ls_\pi$ has a simple zero eigenvalue and $k-1$
-positive ones, and (b) $\Ls$ is positive definite on $\col(P)^\perp$.
-\end{theorem}
-\begin{proof}
-Lemma~\ref{lem:inherit} gives invariance of $\col(P)$, and symmetry of $\Ls$ that of its complement. $P$ is injective,
-so $\Ls Pv=\lambda Pv$ iff $\Ls_\pi v=\lambda v$. $N\Ls_\pi$ with $N=\operatorname{diag}(n_p)$ is symmetric because
-$n_pd_{pq}=n_qd_{qp}$, so $\Ls_\pi$ is similar to a symmetric matrix. $\one\in\col(P)$ is the rotation mode.
-\end{proof}
-
-\section{Which patterns are new: the $\pi$-gauge}\label{sec:gauge}
+\begin{definition}[Collinear and non-collinear patterns]
+$\theta^\ast$ is \emph{collinear} if every offset $\varphi_q-\varphi_p$ between linked cells lies in $\{0,\pi\}$, i.e.\
+$B^\ast=0$, and \emph{non-collinear} otherwise.
+\end{definition}
 
 \begin{lemma}[$\pi$-gauge]\label{lem:gauge}
-Let $g\in\{0,1\}^n$ and $S=\operatorname{diag}((-1)^{g_i})$. Then $\theta(t)$ solves \eqref{eq:kuramoto} on $A$ iff
-$\theta(t)+\pi g$ solves it on $SAS$.
+For $g\in\{0,1\}^n$ and $S=\operatorname{diag}((-1)^{g_i})$, $\theta(t)$ solves \eqref{eq:kuramoto} on $A$ iff
+$\theta(t)+\pi g$ solves it on $SAS$. A collinear pattern is therefore the in-phase state of $SAS$ with $g$ constant on
+cells, and $\Ls=L(SAS)$.
 \end{lemma}
 \begin{proof}
 $\sin(\theta_j+\pi g_j-\theta_i-\pi g_i)=(-1)^{g_i+g_j}\sin(\theta_j-\theta_i)$.
 \end{proof}
 
-\begin{corollary}[Gaugeable patterns]\label{cor:gauge}
-If every cluster offset lies in $\{0,\pi\}$, choosing $g$ constant on cells with $g_p=1$ iff $\varphi_p=\pi$ maps the
-pattern to the in-phase state of $SAS$, and $L(\theta^\ast)=L(SAS)$. Its stability is in-phase stability of a signed
-network whose links between cells of different phase have flipped sign.
-\end{corollary}
+Lemma~\ref{lem:gauge} is the Mattis gauge~\cite{Mattis1976}; for oscillators it appears as the ``0--$\pi$
+rule''~\cite{NagChowdhury2020} and on signed cycles in Ref.~\cite{Delabays2019}. Two remarks fix what is and is not
+special about non-collinear patterns. First, by \eqref{eq:psi} the \emph{linear} stability of any pattern, collinear or
+not, is the in-phase question for the signed network $W^\ast$, so results on the definiteness of signed
+Laplacians~\cite{Zelazo2014,ChenKhong2016,ChenW2016} apply to both classes. Second, the gauge can relate non-collinear
+patterns to each other: on an even ring of clusters with repulsive neighbour links, shifting every other cluster by $\pi$
+maps the $q=2$ twist of six clusters to a $-60^\circ$ twist of an attractive ring with identical spectrum. Repulsion is
+essential, rather than removable by a gauge, only on unbalanced networks, such as odd rings or the triangle of three
+mutually repelling clusters that carries the splay state.
 
-So two anti-phase clusters joined by repulsive links are, exactly, two clusters joined by attractive links. A pattern is
-\emph{frustrated} if some offset lies outside $\{0,\pi\}$; for such patterns $|c_{pq}|<1$ for some pair and no gauge
-removes the frustration. On a ring of $k$ clusters with repulsive neighbour links, shifting every other cluster by $\pi$
-removes all repulsive links when $k$ is even and all but one when $k$ is odd (a ring with flux $\pi$).
-Figure~\ref{fig:basins} shows the consequence for basins of attraction: on even rings the twist $q=k/2$ wins because
-it is the in-phase state of the gauged attractive ring, whose basin structure is known~\cite{Wiley2006}; on odd rings
-the two mirror twists $q=(k\pm1)/2$ share the largest basin. Rings of four-node clusters select twists exactly like
-rings of single oscillators.
+\section{When repulsion rescues clusters}\label{sec:rescue}
 
-\begin{figure}[t]
-\centering\includegraphics[width=\textwidth]{exp05/fig08_basins.png}
-\caption{Twist reached from 150 random initial conditions on rings of $k$ clusters (complete blocks of size $m$, uniform
-repulsion $-0.5$ between neighbouring clusters). Brackets give $q-k/2$, the twist after the $\pi$-gauge. Even $k$: the
-gauged in-phase state dominates. Odd $k$ (frustrated rings): two mirror twists share the basin. Grey: single oscillators
-($m=1$); blue: four-node clusters ($m=4$).}
-\label{fig:basins}
-\end{figure}
+Split the coupling into the cells' own links and the links between cells, $A(w)=A_{\rm in}+wA_{\rm out}$ with $w>0$,
+where $A_{\rm in}$ is block diagonal and $A_{\rm out}$ has no entries inside cells, and let $\pi$ be an AEP of both.
+Take $\varphi$ with $\theta^\ast=P\varphi$ an equilibrium of $A_{\rm out}$ (Lemma~\ref{lem:split}a); it is then an
+equilibrium of $A(w)$ for every $w$, and the quotient matrix is $w\,L(A_{\rm out}\circ\cos\Delta)_\pi$, so the quotient
+condition of Lemma~\ref{lem:split} does not depend on $w$. On the transverse space define
+\begin{equation}\label{eq:HM}
+H=P_\perp L(A_{\rm in})P_\perp\big|_X,\qquad M=P_\perp L(A_{\rm out}\circ\cos\Delta)P_\perp\big|_X,\qquad K=\ker M,
+\end{equation}
+so that $\Ls|_X=H+wM$ and $\lambda_\perp(w)=\lambda_{\min}(H+wM)$. Let $\mu_H=\lambda_{\min}(H)$; $\mu_H<0$ means that the
+clusters cannot synchronize on their own.
 
-\section{Frustrated patterns with uniform links between clusters}\label{sec:frustrated}
+\begin{theorem}[Rescue]\label{thm:rescue}
+(i) $\lambda_\perp(w)$ is concave in $w$. If $M\succeq0$ it is nondecreasing, and the set $\{w>0:\lambda_\perp(w)>0\}$ is
+either empty or an interval $(w^\ast,\infty)$. It is nonempty if and only if $H$ is positive definite on $K$. In that
+case, with $\gamma$ the smallest positive eigenvalue of $M$ and $S=H_{RR}-H_{RK}H_{KK}^{-1}H_{KR}$ the Schur complement
+in the orthogonal decomposition $X=K\oplus R$,
+\begin{equation}\label{eq:bounds}
+\max\Big(0,\frac{-\mu_H}{\lambda_{\max}(M)}\Big)\;\le\;w^\ast\;\le\;\frac{\max(0,-\lambda_{\min}(S))}{\gamma}.
+\end{equation}
+(ii) If $M$ has a negative eigenvalue, $\lambda_\perp(w)\to-\infty$ as $w\to\infty$, and the stabilizing $w$, if any, form
+a bounded interval.
+(iii) If every link between cells has $A_{ij}c_{pq}\ge0$ (repulsive links between cells more than a quarter cycle apart,
+attractive links between cells less than a quarter cycle apart), then $M\succeq0$ and
+$K=\{x\in X: x\text{ constant on every connected component of }G^\ast\}$, where $G^\ast$ is the graph of links between
+cells with $A_{ij}c_{pq}>0$.
+\end{theorem}
+\begin{proof}
+$\lambda_\perp(w)=\min_{\|x\|=1}x^\top(H+wM)x$ is a minimum of affine functions of $w$, hence concave, and nondecreasing
+if $M\succeq0$. A concave nondecreasing function is positive on an up-set, which by continuity is an open interval
+$(w^\ast,\infty)$ or empty. \emph{Necessity.} If $x\in K$, $x\ne0$, has $x^\top Hx\le0$, then
+$x^\top(H+wM)x=x^\top Hx\le0$ for all $w$, so $\lambda_\perp(w)\le0$. \emph{Sufficiency and upper bound.} $K$ and $R$ are
+invariant under $M$, with $M|_R\succeq\gamma I$. In the decomposition $K\oplus R$,
+$H+wM=\big[\begin{smallmatrix}H_{KK}&H_{KR}\\H_{RK}&H_{RR}+wM_R\end{smallmatrix}\big]$, which is positive definite iff
+$H_{KK}\succ0$ and $S+wM_R\succ0$. The second holds whenever $w\gamma>-\lambda_{\min}(S)$.
+\emph{Lower bound.} By Weyl, $\lambda_\perp(w)\le\mu_H+w\lambda_{\max}(M)$. (ii) If $Mx=-\nu x$ with $\nu>0$ the Rayleigh
+quotient of $x$ tends to $-\infty$; a concave function that tends to $-\infty$ is positive on a bounded interval or
+nowhere. (iii) $L(A_{\rm out}\circ\cos\Delta)$ is the Laplacian of a graph with nonnegative weights, hence positive
+semidefinite with kernel the vectors constant on the components of $G^\ast$; restricting to $X$ preserves both facts.
+\end{proof}
 
-Assume every link between $V_p$ and $V_q$ has weight $a_{pq}=a_{qp}$, while the blocks $B_p$ inside cells are arbitrary
-signed matrices with Laplacians $L_p$. Let $\mu_{\min}(L_p)$ be the smallest eigenvalue of $L_p$ on $\one^\perp$; it is
-negative exactly when cluster $p$ cannot synchronize on its own.
+The large-$w$ restriction to $\ker M$ is the mechanism of Bronski and DeVille's theorem on $L_1+wL_2$~\cite{BronskiDeVille2014};
+Theorem~\ref{thm:rescue} adds the converse, the interval structure and the bounds, all inside the transverse space of an
+AEP. Two features matter for applications. The criterion depends on the pattern only through $W^\ast$, so it applies
+equally to collinear and non-collinear patterns. And it reduces the existence of a rescue to a finite-dimensional test on
+$K$, whose dimension is set by the graph of links between cells.
+
+\subsection{Uniform links between cells}
+
+If every link between $V_p$ and $V_q$ has the same weight $a_{pq}$, then $M$ acts on the transverse vectors of cell $p$ as
+multiplication by the shift $s_p=\sum_{q\ne p}n_qa_{pq}c_{pq}$ per unit $w$, and the cross terms vanish.
 
 \begin{corollary}[Explicit transverse spectrum]\label{cor:uniform}
-The transverse spectrum of $\Ls$ is $\bigcup_p\{\mu+s_p:\mu\in\operatorname{spec}(L_p|_{\one^\perp})\}$ with
-$s_p=\sum_{q\ne p}n_qa_{pq}c_{pq}$, so condition (b) holds iff $\mu_{\min}(L_p)+s_p>0$ for every $p$.
+With uniform links the transverse spectrum of $\Ls$ is $\bigcup_p\{\mu+ws_p:\mu\in\operatorname{spec}(L_p|_{\one^\perp})\}$,
+where $L_p$ is the signed Laplacian of cell $p$'s own links. If every $s_p>0$, $K=\{0\}$ and
+$w^\ast=\max_p\max(0,-\mu_{\min}(L_p))/s_p$ exactly.
+\end{corollary}
+
+This is the cluster-state splitting eigenvalue~\cite{Okuda1993,KoriKuramoto2001,Orosz2009} with arbitrary signed blocks.
+Two cases give closed forms.
+
+\begin{corollary}[Twisted rings and splay states]\label{cor:ring}
+(a) Let $k\ge3$ cells of size $m$ sit on a ring with weight $-w$ between neighbouring cells, $\varphi_p=2\pi qp/k$ and
+$c=\cos(2\pi q/k)$. The quotient eigenvalues are $-mwc\,(2-2\cos(2\pi j/k))$, $j=0,\dots,k-1$, the transverse ones are
+$\mu-2mwc$, and the pattern is stable iff $c<0$ and $w>-\mu_{\min}/(2m|c|)$. For $c=0$ the pattern lies on a line of
+equilibria and is unstable.
+(b) Let every node have $r$ links of weight $-w$ into every other cell and $\varphi_p=2\pi p/k$, $k\ge3$. Then $s_p=rw$ for
+every $k$; the quotient eigenvalues are $rwk/2$ (twice) and $0$ ($k-2$ times), so among these coupling schemes only the
+splay of three cells has a strictly stable quotient.
 \end{corollary}
 \begin{proof}
-For $x\in\col(P)^\perp$ and $i\in V_p$,
-$(\Ls x)_i=(L_px^{(p)})_i+s_px_i-\sum_{q\ne p}a_{pq}c_{pq}\sum_{j\in V_q}x_j$, and the last sum vanishes.
+(a) The neighbours sit at $\pm2\pi q/k$, so the sines cancel and $\Ls_\pi=-mwc\,L_{\rm ring}$; $s_p=-2mc$ per unit $w$.
+For $c=0$, $\Ls_\pi=0$ and the family $(0,a,\pi,\pi+a)$ (for $k=4$) or its analogues are equilibria. (b)
+$\sum_{q\ne p}\cos(2\pi(q-p)/k)=-1$ gives $s_p=rw$ and $\Ls_\pi=rw\,C$ with $C=\tfrac12(zz^\ast+\bar zz^\top)$,
+$z_p=e^{2\pi\mathrm ip/k}$, whose eigenvalues are $k/2$ (twice) and $0$.
 \end{proof}
 
-The shift $s_p$ carries the cosine: a repulsive link ($a_{pq}<0$) to a cluster more than a quarter cycle away
-($c_{pq}<0$) raises every transverse eigenvalue of cell $p$.
-
-\begin{corollary}[Twisted rings of clusters]\label{cor:ring}
-Let $k\ge3$ cells of size $m$ sit on a ring with weight $-w<0$ between neighbouring cells, and $\varphi_p=2\pi qp/k$,
-$c=\cos(2\pi q/k)$. The pattern is an equilibrium, its quotient eigenvalues are $-mwc\,(2-2\cos(2\pi j/k))$,
-$j=0,\dots,k-1$, and its transverse eigenvalues are $\mu-2mwc$. It is stable iff $c<0$ and
-$w>-\mu_{\min}/(-2mc)$ when $\mu_{\min}<0$.
-\end{corollary}
-\begin{proof}
-The two neighbours sit at $\pm2\pi q/k$, so the sines cancel and $\Ls_\pi=-mwc\,L_{\mathrm{ring}}$;
-Corollary~\ref{cor:uniform} gives $s_p=-2mwc$.
-\end{proof}
-
-\begin{proposition}[Splay states]\label{prop:a2a}
-Let every node have exactly $r$ links of weight $-w$ into every other cell ($r=m$ for all-to-all) and
-$\varphi_p=2\pi p/k$, $k\ge3$. Then $s_p=rw$ for every $p$, independently of $k$; the quotient eigenvalues are $rwk/2$
-(twice) and $0$ ($k-2$ times). So $k=3$ is the only splay with a strictly stable quotient; for $k\ge4$ there are $k-3$
-neutral directions besides the rotation, in agreement with the neutral manifold of Anderson et al.~\cite{Anderson2012}.
-\end{proposition}
-\begin{proof}
-$\sum_{q\ne p}\cos(2\pi(q-p)/k)=-1$ gives $s_p=rw$ and $\Ls_\pi=rwC$ with $C_{pq}=\cos(2\pi(q-p)/k)$. Writing
-$z_p=e^{2\pi\mathrm ip/k}$, $C=\tfrac12(zz^\ast+\bar zz^\top)$ with $z\perp\bar z$, $\|z\|^2=k$, so $C$ has eigenvalues
-$k/2$ (twice) and $0$.
-\end{proof}
-
-\paragraph{Rescue.} If $\mu_{\min}<0$, Corollary~\ref{cor:ring} and Proposition~\ref{prop:a2a} give a threshold
-$w^\ast$ above which repulsion between clusters synchronizes clusters that cannot synchronize alone. We test this on
-rings of six clusters whose blocks are the signed Toeplitz matrices of Solis-Perales et al.~\cite{SolisPerales2025}
-with shape parameter $t=v/u$; these are unstable on their own for $t<t_c(6)\approx-0.763$. Figure~\ref{fig:ring}
-compares the predicted boundary with simulations for the gaugeable twist $q=3$ (offset $180^\circ$) and the frustrated
-twist $q=2$ (offset $120^\circ$). Theory and simulation agree at $100\%$ and $99.6\%$ of grid points; the frustrated
-pattern needs twice the repulsion, $1/(-2c)=1$ against $1/2$. Across rings of complete clusters with $k=3,\dots,8$ and every twist with $c\ne0$, the rule
-``stable iff $\cos(2\pi q/k)<0$'' matched simulation in all 29 cases.
+The threshold in (a) depends on the twist only through $|c|$, so on a ring of six clusters the collinear twist $q=3$
+needs half the repulsion of the non-collinear twist $q=2$; after the gauge this is the ratio of the cosines of the gauged
+twists, not an effect of non-collinearity. Figure~\ref{fig:ring} compares (a) with simulations of rings of six clusters
+whose blocks are the signed Toeplitz matrices of Solis-Perales et al.~\cite{SolisPerales2025}, unstable on their own for
+shape parameter $t<t_c=\sqrt5-3$. Theory and simulation agreed at all $272$ grid points with $w>0$ for both twists.
+Across rings of complete clusters with $k=3,\dots,8$ the sign rule $\cos(2\pi q/k)<0$ matched simulation for all 29 twists
+with $c\ne0$ (19 distinct spectra, since $q$ and $k-q$ are mirror images). For complete clusters these rings are
+circulant graphs and the result is the classical twisted-state computation~\cite{Wiley2006,MedvedevTang2015}; the
+corollary matters when the blocks are signed and not complete. The $k-2$ zero quotient eigenvalues in (b) are the
+Watanabe--Strogatz neutral directions~\cite{WatanabeStrogatz1993,WatanabeStrogatz1994} found by Anderson et
+al.~\cite{Anderson2012} for all-to-all repulsion; they persist for sparse $r<m$.
 
 \begin{figure}[t]
 \centering\includegraphics[width=\textwidth]{exp02/fig04_ring6_rescue.png}
 \caption{Ring of six clusters ($m=6$, signed Toeplitz blocks with shape $t=v/u$), repulsion $-w$ between neighbouring
-clusters. Dark: twisted pattern held in simulation. Line: Corollary~\ref{cor:ring}. Left: gaugeable twist ($q=3$).
-Right: frustrated twist ($q=2$).}
+clusters. Dark: twisted pattern held in simulation (every node within $10^{-3}$ rad of its cluster phase). Line:
+Corollary~\ref{cor:ring}(a). Left: collinear twist $q=3$. Right: non-collinear twist $q=2$.}
 \label{fig:ring}
 \end{figure}
 
-\section{Non-uniform links between clusters}\label{sec:nonuniform}
+\subsection{Sparse and uneven links}
 
-An AEP needs equal \emph{total} weight from each node of $V_p$ into $V_q$, not equal links. Write
-$\Ls=\operatorname{blkdiag}(L_p+s_pI)-C$, where $C$ collects the cosine-weighted links between cells, and let $P_\perp$
-project onto vectors with zero sum on every cell and $\mu_p=\mu_{\min}(L_p)$.
+With non-uniform links, Theorem~\ref{thm:rescue} still decides whether a rescue exists, and the uniform formula becomes a
+bound. Write $\Ls|_X=\operatorname{blkdiag}(L_p+s_pI)-C_\perp$, where $C_\perp=P_\perp CP_\perp$ collects the cosine-weighted
+links between cells and $s_p$ is the cosine-weighted degree of a node of $V_p$ into other cells.
 
 \begin{proposition}[Transverse bracket]\label{prop:bracket}
-$\min_p(\mu_p+s_p)-\|P_\perp CP_\perp\|_2\le\lambda^\perp_{\min}\le\min_p(\mu_p+s_p)$.
+$\min_p(\mu_{\min}(L_p)+s_p)-\|C_\perp\|_2\le\lambda_\perp\le\min_p(\mu_{\min}(L_p)+s_p)$.
 \end{proposition}
 \begin{proof}
-Upper: a transverse eigenvector of $L_p$, extended by zero, has Rayleigh quotient $\mu_p+s_p$ because $C$ has no entries
-inside a cell. Lower: Weyl's inequality on $\col(P)^\perp$.
+Upper: a transverse eigenvector of $L_p$ extended by zero has Rayleigh quotient $\mu_{\min}(L_p)+s_p$, since $C$ has no
+entries inside a cell. Lower: Weyl's inequality.
 \end{proof}
 
-The uniform formula is thus always necessary, and exact when $P_\perp CP_\perp=0$.
+So the uniform formula is always a necessary condition for rescue. For a perfect matching $\Pi$ between two anti-phase
+cells, $G^\ast$ consists of the matched pairs and $K=\{(x,\Pi x):x\perp\one\}$; Theorem~\ref{thm:rescue} then says that
+a rescue exists iff $L_1+\Pi^\top L_2\Pi\succ0$ on $\one^\perp$. Whether this holds is a property of the blocks and of
+$\Pi$, not of the pattern class. For the Toeplitz block of Fig.~\ref{fig:nonuniform} it fails for all $720$ matchings,
+but for a triangle with one repulsive edge of weight $-0.6$ ($\mu_{\min}=-0.2$) and a cyclic matching it holds, with
+$w^\ast=0.5$, equal to the Schur bound. With three cells in a splay state, $G^\ast$ links cells through cycles of the
+three matchings, $K$ is smaller, and perfect matchings rescued 12 of 25 networks that the anti-phase pair could not
+(Fig.~\ref{fig:nonuniform}); the difference is the dimension of $K$.
 
-\begin{corollary}[When repulsion cannot rescue]\label{cor:sparse}
-Two identical cells, anti-phase, joined by $-wB$ with $B$ an $r$-regular $0/1$ biadjacency matrix, $\tilde B=P_\perp BP_\perp$:
-$-\mu_{\min}/r\le w^\ast\le-\mu_{\min}/(r-\|\tilde B\|_2)$. If $\|\tilde B\|_2=r$ and the block Laplacian is not positive
-definite on the singular pairs $(x,y)$ with $\tilde By=rx$, $\tilde B^\top x=ry$, no $w$ rescues the clusters; a
-perfect matching ($r=1$) is the extreme case.
-\end{corollary}
-\begin{proof}
-As $w\to\infty$ the transverse operator is $w[\begin{smallmatrix}rI&-\tilde B\\-\tilde B^\top&rI\end{smallmatrix}]+O(1)$,
-positive except on those pairs, where only the blocks' own Laplacian acts.
-\end{proof}
-
-Figure~\ref{fig:nonuniform} shows the bracket on 150 sparse networks (it held in all of them, and in 500 networks with
-mixed-sign links between clusters); the no-rescue criterion predicted all 150 cases, and simulations at $0.85w^\ast$ and
-$1.15w^\ast$ agreed in 40/40 runs. For mixed-sign links the uniform formula alone decides stability correctly in only
-$64\%$ of cases. For the frustrated case we repeated the test with three copies of the block in a splay state, each pair
-of cells joined by its own $r$-regular pattern (Fig.~\ref{fig:nonuniform}, right). The bracket held in 150/150 networks,
-the uniform formula was again a lower bound, and simulations agreed with the exact threshold in 24/24 runs. One
-difference stands out: a perfect matching ($r=1$) never rescues the anti-phase pair, but rescued the splay in 12 of 25
-networks, at $w^\ast\approx6$--$33$. With three cells the off-diagonal blocks carry $\cos(\pm2\pi/3)$ and couple each
-cell to two others, so a transverse mode can no longer be cancelled by a single partner as in Corollary~\ref{cor:sparse}.
+We tested Theorem~\ref{thm:rescue} on $400$ random signed AEPs (two anti-phase cells or three-cell splays, $m=4$--$8$,
+$r=1$--$3$ regular links between cells, $15$--$45\%$ repulsive links inside cells). The criterion
+``$H\succ0$ on $\ker M$'' agreed with the numerical large-$w$ limit in $399$ of $400$ networks. The exception is marginal: $H$ has an exact zero
+mode in $\ker M$, so $\lambda_\perp\equiv0$ up to round-off, which the criterion correctly counts as not rescued. The exact $w^\ast$
+lay inside the bounds \eqref{eq:bounds} in all $349$ rescuable networks ($79$ of them already stable at $w=0$;
+Fig.~\ref{fig:rev}, left). On the triangular
+lattice with nearest-neighbour repulsion $-J_1$ between and second-neighbour repulsion $-J_2$ inside the three
+sublattices, the 120$^\circ$ state is a three-cell splay of an AEP, and the criterion gives transverse stability for
+$J_2/J_1<0.1745$ at $L=12$ and $J_2/J_1<0.1686$ at $L=24$, approaching the classical linear-stability limit $1/6$ of the
+XY 120$^\circ$ state~\cite{Jolicoeur1990} as $L\to\infty$.
 
 \begin{figure}[t]
 \centering\includegraphics[width=\textwidth]{exp06/fig09_nonuniform.png}
-\caption{Rescue threshold for clusters of $m=6$ nodes (signed blocks with $\mu_{\min}=-2.04$) joined by $r$ repulsive links
-per node into each other cluster. Left: two anti-phase clusters (gaugeable). Right: three clusters in a splay state
-(frustrated). Dots: exact $w^\ast$ for 25 random patterns per $r$. Crosses: no rescue for any $w$. Line: uniform formula
-$-\mu_{\min}/r$, a lower bound. For the splay with $r=1$, 12 of 25 networks are rescued at $w^\ast=6$--$33$, above the plotted range.}
+\caption{Rescue threshold for clusters of $m=6$ nodes (signed Toeplitz blocks, $\mu_{\min}=-2.04$) joined by $r$
+repulsive links per node into each other cluster. Left: two anti-phase clusters (collinear). Right: three clusters in a
+splay state (non-collinear). Dots: exact $w^\ast$ for 25 random patterns per $r$. Crosses: no rescue for any $w$
+(Theorem~\ref{thm:rescue}). Line: uniform formula $-\mu_{\min}/r$, a lower bound (Proposition~\ref{prop:bracket}). For the
+splay with $r=1$, 12 of 25 networks are rescued, at $w^\ast$ above the plotted range.}
 \label{fig:nonuniform}
 \end{figure}
 
-\section{Damage: frustrated versus gaugeable patterns}\label{sec:damage}
+\subsection{Fragmentation of the clusters}
 
-Following Timofeyev and Patania~\cite{Timofeyev2025}, $\pi$ is a $\delta$-QEP of $A$ if $\|PL_\pi-L(A)P\|_F\le\delta$.
+\begin{corollary}[Fragmentation]\label{cor:frag}
+If the cells' own links are attractive, removing any of them keeps $H\succeq0$, and the pattern stays transversely stable
+iff no nonzero $x\in X$ is constant both on the components of the remaining cells and on the components of $G^\ast$. With
+all of the cells' own links removed, it is stable iff $K=\{0\}$, for instance whenever $G^\ast$ is connected.
+\end{corollary}
 
-\begin{proposition}[Where damage enters]\label{prop:damage}
-Let $\pi$ be an AEP of $A_0$ and $\theta^\ast=P\varphi$ stable, with smallest transverse eigenvalue $\lambda_\perp$.
+Survival of fragmented clusters is thus decided by the graph of links between them, for collinear and non-collinear
+patterns alike, and has nothing to do with the percolation threshold of the cells. We checked this on clusters that are
+hierarchical fractal scale-free networks (FSFNs) of Yakubo and Fujiki~\cite{Yakubo2022}, generation 3 of the
+triangle-free generator $G^B$ ($294$ nodes, bond-percolation threshold $p_c=0.6288$), the networks whose percolation
+scaling was measured in Ref.~\cite{Meera2027}. With four regular repulsive links per node into each other cluster,
+both the three-cluster splay and the two-cluster anti-phase pattern stayed stable down to $p=0$, all intra-cluster links
+removed ($\lambda_\perp=0.63$--$0.65$ and $0.07$--$0.13$ over three networks; Fig.~\ref{fig:rev}, middle). With two links per node built from two cyclic
+shifts, $G^\ast$ can split into cycles and $K\ne\{0\}$: then $\lambda_\perp\to0$ at $p=0$, again as predicted. When the cells
+are signed (10\% repulsive links), removing attractive links can lower $\mu_{\min}$, and no general survival holds: at
+$w=1.3w^\ast$ of the intact network the patterns stayed stable after percolation in $16$ (splay) and $15$
+(anti-phase) of $18$ cases. The rescue thresholds of signed FSFN splays themselves follow Proposition~\ref{prop:bracket}:
+with $\mu_{\min}=-2.55$, $w^\ast=6.66,1.86,0.716,0.339$ for $r=1,2,4,8$, approaching $-\mu_{\min}/r$.
+
+\section{What non-collinear patterns add}\label{sec:noncollinear}
+
+By \eqref{eq:psi} the difference between the classes is $B^\ast$. Expanding the field around $\theta^\ast$,
+\begin{equation}\label{eq:quad}
+f_i(\theta^\ast+d)=r_i-(\Ls d)_i+Q_i(d)+O(\|d\|^3),\qquad Q_i(d)=-\tfrac12\sum_jB^\ast_{ij}(d_j-d_i)^2,
+\end{equation}
+where $r$ is the residual of a perturbed network at $\theta^\ast$. Both the residual of a defect and the quadratic term $Q$
+are carried by $B^\ast$, so both vanish for collinear patterns. In non-collinear magnets the same two facts produce the
+transverse field of a bond defect~\cite{Henley1989,Dey2020} and the cubic magnon anharmonicity~\cite{Chernyshev2006}.
+
+\subsection{Defects between clusters}
+
+Following Timofeyev and Patania~\cite{Timofeyev2025}, we measure the departure of a perturbed network from an AEP by the
+partition error $\delta=\|L(A)P-PL_\pi\|_F$ (we use the Frobenius norm; their bound uses the spectral norm).
+
+\begin{proposition}[Defects]\label{prop:defects}
+Let $\pi$ be an AEP of $A_0$, $\theta^\ast=P\varphi$ stable with $\Ls_0=L(W^\ast_0)$, and $A=A_0+E$ with $E$ supported on
+links between cells. Then $r=B^\ast_E\one$, i.e.\ $r_i=\sum_jE_{ij}s_{pq}$ for $i\in V_p$, $j\in V_q$.
 \begin{enumerate}[label=(\alph*)]
-\item Any change of links \emph{inside} cells keeps $\pi$ an AEP and $\theta^\ast$ an equilibrium; stability is decided by
-Proposition~\ref{prop:bracket}. If the cells' own links are attractive, $\mu_p\ge0$ even for disconnected cells, so
-$\lambda^\perp_{\min}\ge\min_ps_p-\|P_\perp CP_\perp\|_2$.
-\item A small change $E$ of links \emph{between} cells moves the locked state to $\theta^\ast+d$ with
-$d=L_0^+r+O(\|E\|^2)$, $r_i=\sum_jA_{ij}\sin(\theta^\ast_j-\theta^\ast_i)$, and
+\item If $\theta^\ast$ is collinear, $r=0$ for every $E$ of any size: $\theta^\ast$ remains an exact equilibrium, stable as
+long as $\|L(A\circ\cos\Delta)-\Ls_0\|_2<\lambda_2(\Ls_0)$.
+\item In general the locked state moves to $\theta^\ast+d$ with $d=d_1+O(\|E\|^2)$, $d_1=(\Ls_0)^+r$, and
 \[
-\|P_\perp d\|_2\le S\delta/\lambda_\perp+O(\|E\|^2),\qquad S^2=\max_p\textstyle\sum_{q\ne p}\sin^2(\varphi_q-\varphi_p).
+\frac{\|P_\perp r\|}{\lambda_{\max}(\Ls_0)}\le\|P_\perp d_1\|\le\frac{\|P_\perp r\|}{\lambda_\perp},\qquad
+\|P_\perp r\|\le S\delta,\quad S^2=\max_p\textstyle\sum_{q\ne p}s_{pq}^2 .
 \]
-$S=0$ iff the pattern is gaugeable: gaugeable patterns stay exact equilibria under any damage between cells, and remain
-stable while $\|L_A(\theta^\ast)-L_0\|_2<\lambda_2$ (Weyl).
+\item A single defect, changing the weight of one link between $i\in V_p$ and $j\in V_q$ by $\varepsilon$, gives
+$\|P_\perp r\|^2=\varepsilon^2s_{pq}^2\,(2-1/n_p-1/n_q)$. It displaces the pattern at first order iff
+$\varphi_q-\varphi_p\notin\{0,\pi\}$.
 \end{enumerate}
 \end{proposition}
 \begin{proof}
-(a) Intra-cell links do not enter $d_{pq}$ and contribute $\sin0$ at $\theta^\ast$. (b) The implicit function theorem on
-$\one^\perp$ gives $d$. $L_0$ commutes with $P_\perp$, so $\|P_\perp d\|\le\|P_\perp r\|/\lambda_\perp$. For $i\in V_p$,
-$(P_\perp r)_i=\sum_{q\ne p}\sin(\varphi_q-\varphi_p)\Delta_{iq}$ with $\Delta_{iq}=-(L(A)P-PL_\pi)_{iq}$, and
-Cauchy--Schwarz gives $\|P_\perp r\|\le S\delta$.
+At $\theta^\ast$ links inside cells contribute $\sin0$ and $A_0$ contributes nothing by Lemma~\ref{lem:split}a, so
+$r_i=\sum_jE_{ij}s_{pq}$. (a) All $s_{pq}=0$; stability by Weyl. (b) The implicit function theorem on $\one^\perp$ gives
+$d_1$. $\Ls_0$ commutes with $P_\perp$ and has spectrum in $[\lambda_\perp,\lambda_{\max}]$ on $X$, which gives the two
+bounds on $P_\perp d_1=(\Ls_0)^+P_\perp r$. For $i\in V_p$, $(P_\perp r)_i=\sum_{q\ne p}s_{pq}\Delta_{iq}$ with
+$\Delta=-(L(A)P-PL_\pi)$, and Cauchy--Schwarz gives $\|P_\perp r\|\le S\delta$. (c) $r_i=\varepsilon s_{pq}$, $r_j=-\varepsilon
+s_{pq}$, and projecting out the cell means gives the formula.
 \end{proof}
 
-\subsection{Noisy partitions}
-For a ring of six clusters in the frustrated $120^\circ$ twist, random perturbations of the links between clusters
-produce an intra-cluster spread that grows with slope $0.97$--$1.00$ in $\delta$ and scales as $1/\lambda_2$
-(Fig.~\ref{fig:spread}); the linear prediction $d=L^+r$ matched simulations with median relative error $0.27\%$. For two
-anti-phase clusters every perturbed network with $\|\Delta L\|_2<\lambda_2$ kept the pattern (467/467).
+The bound in (b) can be far from tight: removing a whole triangle of links that joins the three cells of a splay leaves
+$r=0$, because the three contributions cancel. Part (c) shows that the generic case is the opposite. Notebook 10 (part C) tests (c) on a ring of six complete clusters in the $q=2$ and $q=3$ twists, with the couplings
+chosen so that both patterns have the \emph{same} $W^\ast$, hence identical pattern Laplacians. For the collinear twist
+all 60 single defects left the residual below $1.3\times10^{-15}$; for the non-collinear twist every defect displaced the
+pattern, with $\|P_\perp r\|=0.930$ as (c) predicts ($0.9295$). The bounds of (b) are for the first-order displacement
+$d_1$; the exact displacement (Newton's method) exceeded the upper bound by at most $5.2\%$, the size of the
+second-order term. After removing $70\%$ of the links between clusters, the collinear pattern still had residual below
+$1.3\times10^{-14}$ ($20$ networks).
+
+For random perturbations of the links between clusters of the $q=2$ ring (Fig.~\ref{fig:spread}), the spread grew with
+slope $0.97$--$1.02$ in $\delta$ (log-log fit per coupling), the bound $S\delta/\lambda_\perp$ held in all $259$ compared runs but was loose by a median factor
+$11.6$, and the first-order prediction matched simulation with median relative error $0.39\%$ ($3.3\%$ for $\epsilon\ge0.05$). In $11$ of $270$ runs, all at the weakest
+coupling and $\epsilon\ge0.10$, the simulation left the continued locked state ($2$) or no locked state remained near the
+pattern ($9$); those runs are excluded from the comparison. On the FSFN splay,
+removing $5\%$ of the links between clusters displaced nodes by up to $0.34$ and $0.30$ rad (two networks), with the
+first-order estimate $(L_A(\theta^\ast))^+r$ high by $6$--$7\%$; at $50$--$60\%$ removal it was high by $9$--$21\%$. The
+first-order estimate written with the unperturbed $\Ls_0$, as in (b), is lower than the exact displacement by $15$--$38\%$
+over the same range; the two differ at second order. The sign of the second-order correction depends on the
+perturbation and not only on $Q$: in the review of this work it changed sign when removed links were replaced by
+strengthened ones, so we make no general claim about it.
 
 \begin{figure}[t]
 \centering\includegraphics[width=\textwidth]{exp03/fig06_noise_spread.png}
-\caption{Frustrated $120^\circ$ twist on a ring of six clusters with perturbed links between clusters. Left: largest
-intra-cluster spread against the partition error $\delta$ for three coupling strengths. Right: multiplying by $\lambda_2$
-collapses the three sets, as Proposition~\ref{prop:damage}(b) predicts.}
+\caption{Non-collinear $120^\circ$ twist on a ring of six clusters with randomly perturbed links between clusters. Left:
+largest intra-cluster spread against the partition error $\delta$ for three coupling strengths ($w=1.25,2,4\,w^\ast$).
+Right: spread divided by the bound $S\delta/\lambda_\perp$ of Proposition~\ref{prop:defects}(b); the bound always holds
+and is loose.}
 \label{fig:spread}
 \end{figure}
 
-\subsection{Fractal scale-free clusters under bond percolation}\label{sec:fractal}
-We take three clusters, each a hierarchical fractal scale-free network (FSFN) of Yakubo and Fujiki~\cite{Yakubo2022},
-generation 3 of the triangle-free generator $G^B$ ($294$ nodes, $512$ links, $D_f=\ln8/\ln3$, $\gamma=4$), whose bond
-percolation threshold is known exactly, $p_c=0.6288$; part (B) also uses the clustered generator $G^A$, $p_c=0.6961$.
-These are the networks whose mass-law scaling under bond percolation was measured in Ref.~\cite{Meera2027}, and we use
-the same generators and damage model. Every node has $r$ repulsive links into each other cluster, and the clusters are
-held in the $k=3$ splay, the smallest frustrated pattern with a stable quotient.
+\subsection{Frequency disorder}\label{sec:freq}
 
-\begin{enumerate}[label=(\Alph*)]
-\item \emph{Rescue.} With $10\%$ of each cluster's links made repulsive ($\mu_{\min}=-2.55$), the splay is rescued at
-$w^\ast=6.66,1.86,0.716,0.339$ for $r=1,2,4,8$, inside the bracket and approaching $-\mu_{\min}/r$; simulations at
-$0.85w^\ast$ and $1.15w^\ast$ agreed in 8/8 runs.
-\item \emph{Damage inside clusters.} Keeping each intra-cluster link with probability $p$, prediction and simulation
-agreed in 90/90 damaged networks, and the splay held down to $p=0.1$, where the largest component of a cluster contains
-$2\%$ of its nodes (Fig.~\ref{fig:fractal}, left). The clusters are held together by the frustrated repulsion between
-them, not by their own links; the intact cluster's own spectral gap is only $0.026$.
-\item \emph{Damage between clusters.} The gauge-equivalent anti-phase pair remains an exact equilibrium for every damaged
-network (residual $\sim10^{-16}$). The splay is displaced: removing $5\%$ of the links between clusters moves some nodes
-$0.32$ rad from their cluster phase, with linear response within $\approx3\%$; beyond $10\%$ damage the response
-saturates and linear response overestimates it by $10$--$20\%$ (Fig.~\ref{fig:fractal}, right).
-\end{enumerate}
-
-\begin{figure}[t]
-\centering\includegraphics[width=\textwidth]{exp07/fig10_fractal_percolation.png}
-\caption{Splay of three FSFN clusters under bond percolation. Left: smallest transverse eigenvalue against the fraction
-$p$ of intra-cluster links kept (grey: largest component of a cluster; dashed: $p_c$ of $G^B$). Right: largest distance
-of a node from its cluster phase against the fraction of inter-cluster links removed; dots simulation, crosses linear
-response. Red: frustrated splay; blue: gaugeable anti-phase pair.}
-\label{fig:fractal}
-\end{figure}
-
-The saturation is a second-order effect. Expanding the Kuramoto field around $\theta^\ast$,
-\begin{equation}\label{eq:quad}
-f_i(\theta^\ast+d)=r_i-(\Ls d)_i+Q_i(d)+O(\|d\|^3),\qquad
-Q_i(d)=-\tfrac12\sum_jA_{ij}\sin(\theta^\ast_j-\theta^\ast_i)(d_j-d_i)^2 ,
-\end{equation}
-and $Q$ vanishes identically for gaugeable patterns, since every $\sin(\theta^\ast_j-\theta^\ast_i)=0$. For the splay it
-opposes the first-order shift. On 28 damaged FSFN networks the second-order estimate $d_1+\Ls^+Q(d_1)$ and the first-order
-$d_1=\Ls^+r$ bracketed the exact locked state (found by Newton's method and equal to simulation) in every case: at
-$50\%$ damage the spread is $0.68$ against $0.79$ (first order) and $0.60$ (second order).
-
-\section{Heterogeneous frequencies}\label{sec:freq}
-
-With natural frequencies $\omega_i=\bar\omega+\delta\omega_i$ a locked state solves
-$\delta\omega_i+\sigma\sum_jA_{ij}\sin(\theta_j-\theta_i)=0$ in the co-rotating frame. Two consequences follow from the AEP
-and from Eq.~\eqref{eq:quad}.
+With natural frequencies $\omega_i=\bar\omega+\delta\omega_i$ a locked state solves $\delta\omega_i+\sigma\sum_jA_{ij}
+\sin(\theta_j-\theta_i)=0$ in the co-rotating frame.
 
 \begin{proposition}[Frequency disorder]\label{prop:freq}
-Let $\pi$ be an AEP and $\theta^\ast$ a stable cluster pattern.
+Let $\pi$ be an AEP and $\theta^\ast$ a stable pattern.
 \begin{enumerate}[label=(\alph*)]
-\item If $\delta\omega$ is constant on every cell, the cluster subspace stays invariant: the clusters remain exactly
-synchronized and only the offsets move, as long as the quotient locks and the transverse spectrum at the new offsets stays
-positive.
-\item Otherwise the locked state moves by $d=\Ls^+\delta\omega/\sigma+O(\|\delta\omega\|^2)$, with
-$\|P_\perp d\|\le\|P_\perp\delta\omega\|/(\sigma\lambda_\perp)$ to first order, for gaugeable and frustrated patterns alike.
-\item If $\theta^\ast$ is gaugeable, the reflection $\theta\mapsto2\theta^\ast-\theta$ maps a locked state for $\delta\omega$ to one
-for $-\delta\omega$. The branch of locked states is odd in $\delta\omega$ and folds at the same amplitude along
-$\pm\delta\omega$. A frustrated pattern has $Q\neq0$, so neither holds.
+\item If $\delta\omega$ is constant on every cell, the cluster subspace is invariant; clusters stay exactly synchronized
+while the quotient locks and the transverse spectrum at the new offsets stays positive~\cite{Menara2019,Tiberi2017}.
+\item Otherwise $d=(\Ls)^+\delta\omega/\sigma+O(\|\delta\omega\|^2)$, the same for any two patterns with the same $W^\ast$.
+\item If $\theta^\ast$ is collinear, $\theta\mapsto2\theta^\ast-\theta$ maps locked states for $\delta\omega$ to locked states
+for $-\delta\omega$: the branch is odd and folds at the same amplitude along $\pm\delta\omega$. For a non-collinear pattern
+the second-order term $(\Ls)^+Q(d_1)$ is generically nonzero, and the folds along $\pm\delta\omega$ generically differ. They
+coincide when a permutation $\rho$ of the nodes preserves $A$, maps $\theta^\ast$ to $-\theta^\ast$ modulo rotation, and
+leaves $\delta\omega$ invariant.
 \end{enumerate}
 \end{proposition}
 \begin{proof}
-(a) As in Theorem~\ref{thm:split}: on the cluster subspace each node of $V_p$ sees $\sum_q d_{pq}\sin(\varphi_q-\varphi_p)$.
-(b) Implicit function theorem; $\Ls$ commutes with $P_\perp$ for an AEP. (c) $\sin$ is odd, and offsets $0$ and $\pi$ are
-invariant under negation modulo $2\pi$.
+(a) As in Lemma~\ref{lem:split}a. (b) Implicit function theorem. (c) $\sin$ is odd and offsets $0,\pi$ are fixed by
+negation modulo $2\pi$. If $\rho$ is as stated, $\theta\mapsto-\theta\circ\rho$ maps locked states for $\delta\omega$ to locked
+states for $-\delta\omega\circ\rho=-\delta\omega$.
 \end{proof}
 
-We tested this on a ring of six clusters of ten nodes (complete graphs with $30\%$ repulsive links), in the frustrated
-twist $q=2$ and the gaugeable twist $q=3$, with $w$ chosen so that both have $\lambda_\perp=2$ and, as it turns out, equal
-quotient gaps (Fig.~\ref{fig:freq}). Frequency differences between clusters left the intra-cluster spread below
-$10^{-6}$ (a). Inside clusters, the first-order shift was identical for the two patterns and matched simulation within
-$1\%$ up to an rms frequency spread of $0.6$ (b). Unlike damage between clusters, frequency disorder therefore does not
-separate the gauge classes at first order. It does at second order. Continuing each branch along 20 random directions
-and both signs, the gaugeable branch folded at the same point along $\pm\delta\omega$ (difference $<10^{-2}$), the
-frustrated one did not (differences up to $0.87$), and the frustrated branch folded earlier on average ($1.78$ against
-$3.38$ in rms frequency spread). Past the fold the two classes fail differently. The gaugeable pattern starts to drift,
-while the frustrated network relocks into a different locked state in which some nodes have jumped by about $\pi$ (3/3
-cases each).
+To isolate $B^\ast$ we compared, on rings of cells, a non-collinear twist with the collinear twist $q=k/2$ at couplings
+that make $W^\ast$ the same matrix, so that the two patterns have identical linear response. On a ring of six clusters
+with signed cells (Fig.~\ref{fig:freq}), frequency differences between clusters left the spread below $10^{-6}$, and
+inside clusters the first-order shifts coincided and matched simulation within $1.1\%$ up to rms $0.6$. Beyond first
+order the classes separate. Over 20 frequency directions and both signs, the collinear branch folded at the same point
+along $\pm\delta\omega$, the non-collinear one did not (differences up to $0.87$), and it folded earlier on average
+($1.78$ against $3.38$ in rms frequency spread). Repeating this for rings of six and eight clusters, attractive and signed
+cells, and three seeds each ($10$ directions per seed; Fig.~\ref{fig:rev}, right), the collinear folds along $\pm\delta\omega$ agreed to $10^{-3}$ in
+every case, the non-collinear ones differed by up to $1.1$--$1.8$, and the non-collinear pattern folded first in every
+direction, at mean amplitudes $1.26$--$1.71$ against $2.08$--$2.91$. With reflection-symmetric $\delta\omega$ the
+non-collinear folds coincide, as (c) allows. Past the fold, the non-collinear pattern relocked into another locked state in $20$ of $24$ cases
+(all $12$ with attractive cells, $8$ of $12$ with signed cells), while the collinear one never relocked ($0$ of $24$).
 
 \begin{figure}[t]
 \centering\includegraphics[width=\textwidth]{exp08/fig11_heterogeneous.png}
-\caption{Ring of six signed clusters with heterogeneous frequencies, frustrated twist (red) and gaugeable twist (blue) at
-equal $\lambda_\perp$. Left: largest intra-cluster spread on the locked branch against the rms frequency spread inside
-clusters; dashed: first order (identical for both); circles: simulation. Middle: fold of the branch along $+\delta\omega$
-against $-\delta\omega$ for 20 directions. Right: distribution of the fold amplitude.}
+\caption{Ring of six signed clusters with heterogeneous frequencies, non-collinear twist $q=2$ (red) and collinear twist
+$q=3$ (blue) with identical $W^\ast$. Left: largest intra-cluster spread on the locked branch against the rms frequency
+spread inside clusters; dashed: first order (identical for both); circles: simulation. Middle: fold of the branch along
+$+\delta\omega$ against $-\delta\omega$ for 20 directions. Right: distribution of the fold amplitude.}
 \label{fig:freq}
 \end{figure}
 
-\section{Beyond phase oscillators}\label{sec:lorenz}
-
-\subsection{Chaotic nodes with linear coupling}
-
-For $\dot x_i=f(x_i)+\sigma\sum_jA_{ij}\Gamma(x_j-x_i)$ with an AEP and uniform links between cells, the same argument
-gives the variational equation $\dot\xi=(Df(s_p(t))-\sigma(\mu+s_p)\Gamma)\xi$ along the quotient trajectory $s_p(t)$,
-now with $s_p=\sum_qn_qa_{pq}$: there is no cosine, so repulsion always lowers the effective coupling. For
-$x$-coupled Lorenz oscillators ($\Gamma=\operatorname{diag}(1,0,0)$) and two signed blocks, the master stability
-function~\cite{Pecora1998} evaluated along the actual quotient trajectory predicted intra-cluster synchronization in 40
-of 43 runs over a grid of $\sigma$ and inter-cluster weight $a$ (Fig.~\ref{fig:lorenz}). Moderate repulsion destroyed
-synchronization that attraction creates. Strong repulsion produced synchronized clusters only by driving them to an
-antisymmetric fixed point, $s_{1,2}=(\pm X,\pm Y,Z)$, i.e.\ repulsion-induced oscillation death~\cite{Hens2013}, and for
-$2\sigma m|a|\ge10$ the network diverged. The stabilizing effect of repulsion is therefore a property of coupling whose
-derivative can change sign along the pattern, as $\sin$ does.
-
 \begin{figure}[t]
-\centering\includegraphics[width=0.7\textwidth]{exp04/fig07_lorenz_msf.png}
-\caption{Lorenz nodes with linear $x$-coupling: largest transverse Lyapunov exponent along the quotient trajectory
-against the inter-cluster weight $a$ for four coupling strengths. Rings: simulation synchronized inside both clusters.}
-\label{fig:lorenz}
+\centering\includegraphics[width=\textwidth]{exp10/fig13_revision_checks.png}
+\caption{Left: Theorem~\ref{thm:rescue} on random signed AEPs; exact $w^\ast$ against its lower (Weyl) and upper (Schur)
+bounds. Middle: FSFN clusters under bond percolation of their own links; $\lambda_\perp$ for the non-collinear splay and
+the collinear anti-phase pair with four links per node between clusters stays positive down to $p=0$; with two
+cyclic-shift links per node $K\ne\{0\}$ and $\lambda_\perp\to0$ (Corollary~\ref{cor:frag}); dashed: $p_c$. Right: folds of
+locked branches along $\pm\delta\omega$ for non-collinear (red) and collinear (blue) twists with identical $W^\ast$, on rings
+of six and eight clusters with attractive and signed cells.}
+\label{fig:rev}
 \end{figure}
 
-\subsection{Limit-cycle nodes with amplitude}
-For Stuart--Landau oscillators, $\dot z_i=(1+i\omega-|z_i|^2)z_i+\varepsilon H\sum_jA_{ij}(z_j-z_i)$, the twisted pattern
-on the ring of clusters is a rotating wave. The transverse problem of cell $p$ is the two-dimensional periodic system
-$\dot\xi=[Df(z_p(t))-\varepsilon(\mu+s^0_p)H]\xi$, where $s^0_p=\sum_qn_qa_{pq}$ is the signed degree into other cells, so
-we computed its Floquet exponents along the quotient orbit (ring of six clusters of eight nodes, $\mu_{\min}=-3.53$).
+\section{Beyond phase oscillators}\label{sec:beyond}
 
-With full coupling ($H=I$) every node sits at $|z|^2=R^2=1+\varepsilon\sum_qn_qa_{pq}(\cos(\varphi_q-\varphi_p)-1)$, and the
-phase part of the transverse equation reduces to $(1-R^2)-\varepsilon(\mu+s^0_p)=-\varepsilon(\mu+s_p)$, exactly
-$\varepsilon$ times the Kuramoto eigenvalue; the amplitude part adds $-2R^2$. The Floquet exponents matched
-$-\varepsilon(\mu_{\min}-2mwc)$ to $10^{-8}$ for $\varepsilon$ from $0.01$ to $1$. So the Kuramoto rescue threshold holds at any
-coupling strength, for both pattern classes.
+\subsection{Limit-cycle nodes}
+For Stuart--Landau oscillators $\dot z_i=(1+i\omega-|z_i|^2)z_i+\varepsilon H\sum_jA_{ij}(z_j-z_i)$ (isochronous, no shear)
+on an AEP with uniform links, a pattern with cluster phases $\varphi$ is a rotating wave provided the amplitude
+$R^2=1+\varepsilon\sum_qn_qa_{pq}(c_{pq}-1)$ is the same positive number for every cell. The transverse problem of mode
+$\mu$ of $L_p$ is then $\dot\xi=[Df(z_p(t))-\varepsilon(\mu+s^0_p)H]\xi$ with $s^0_p=\sum_qn_qa_{pq}$. For full coupling
+($H=I$) it has constant coefficients in the co-rotating frame, and its exponents are $-\varepsilon(\mu+s_p)$ (phase) and
+$-2R^2-\varepsilon(\mu+s_p)$ (amplitude), so the Kuramoto rescue threshold is exact at every coupling strength, as for
+amplitude-death analyses of Stuart--Landau networks~\cite{Choe2010}. Numerically the Floquet exponents matched to
+$10^{-8}$ for $\varepsilon\in[0.01,1]$ on a ring of six clusters. When cells have different $R^2$ (for example a path of
+three cells at $(0,\pi,0)$), the identity fails even for collinear patterns. The stability of the quotient orbit is a
+separate question that we checked only numerically.
 
-With coupling through $x$ only ($H=\operatorname{diag}(1,0)$, as in Ref.~\cite{NagChowdhury2024} and in the Lorenz test),
-the gaugeable pattern kept the Kuramoto threshold exactly at every $\varepsilon$, as the gauge $z\mapsto-z$ predicts, since
-$f$ is odd and its in-phase orbit is the uncoupled cycle. The frustrated threshold moved below it, to $0.91w^\ast$ at
-$\varepsilon=0.1$ and $0.73w^\ast$ at $\varepsilon=0.2$. Direct simulation of the full network at $\varepsilon=0.1$ confirmed
-this: it synchronized at $0.95w^\ast$, where the phase model predicts failure, and not at $0.85w^\ast$. From above, both
-patterns are bounded by oscillation death of the quotient, which sets in at much weaker coupling for the frustrated
-pattern ($w>1.58w^\ast$ at $\varepsilon=0.1$, against $2.76w^\ast$). The window between rescue and death closes near
-$\varepsilon=0.2$ for the frustrated pattern and before $\varepsilon=0.3$ for both (Fig.~\ref{fig:sl}). The rescue is therefore not
-an artefact of the phase model. Linear coupling of chaotic nodes loses it because there the quotient orbit carries no
-cosine, and single-variable coupling of limit cycles narrows it through oscillation death.
+With coupling through $x$ only ($H=\operatorname{diag}(1,0)$), the collinear twist kept the Kuramoto threshold at every
+$\varepsilon$, as the gauge $z\mapsto-z$ predicts. The non-collinear threshold moved below it, to $0.91w^\ast$ at
+$\varepsilon=0.1$ and $0.73w^\ast$ at $\varepsilon=0.2$; direct simulation at $\varepsilon=0.1$ synchronized at $0.95w^\ast$ and
+not at $0.85w^\ast$. From above, the twisted wave is lost first, and the quotient then stops oscillating, at
+$1.58w^\ast$ ($\varepsilon=0.1$) for the non-collinear twist against $2.76w^\ast$ for the collinear one. The window between
+rescue and loss of the wave is still open at $\varepsilon=0.2$ and closed at $0.3$ (Fig.~\ref{fig:sl}).
 
 \begin{figure}[t]
 \centering\includegraphics[width=\textwidth]{exp09/fig12_stuart_landau.png}
 \caption{Stuart--Landau nodes on a ring of six signed clusters. Left: coupling through $x$ only; rescue threshold (filled)
-and onset of oscillation death (open) in units of the Kuramoto threshold, for the frustrated (red) and gaugeable (blue)
-twist. Right: full coupling; transverse Floquet exponent against $\varepsilon$ times the Kuramoto eigenvalue (the two patterns give identical values, so red is hidden under blue).}
+and upper end of the twisted wave (open) in units of the Kuramoto threshold, for the non-collinear (red) and collinear
+(blue) twist. Right: full coupling; transverse Floquet exponent against $\varepsilon$ times the Kuramoto eigenvalue (the
+two patterns give identical values).}
 \label{fig:sl}
+\end{figure}
+
+\subsection{Chaotic nodes with linear coupling}
+For $\dot x_i=f(x_i)+\sigma\sum_jA_{ij}\Gamma(x_j-x_i)$ with an AEP and uniform links, the transverse equation along the
+quotient trajectory $s_p(t)$ is $\dot\xi=(Df(s_p(t))-\sigma(\mu+s^0_p)\Gamma)\xi$, with no cosine: repulsion lowers the
+effective coupling $\kappa=\sigma(\mu+s^0_p)$ of the master stability function~\cite{Pecora1998}. For $x$-coupled Lorenz
+oscillators, whose master stability function is negative for all $\kappa$ above a threshold, lowering $\kappa$ never
+helps an oscillating quotient, and the master stability function along the actual quotient trajectory predicted
+intra-cluster synchronization in 40 of 43 runs (Fig.~\ref{fig:lorenz}). Repulsion can nevertheless synchronize the
+clusters by stopping them: strong repulsion drives the quotient to the antisymmetric fixed point
+$s_{1,2}=(\pm X,\pm Y,Z)$, repulsion-induced oscillation death~\cite{Hens2013}, where the transverse problem is a constant
+matrix. With blocks that cannot synchronize alone ($\mu_{\min}=-1.76$), simulations synchronized all $16$ runs at
+$\sigma=1$ and $a\in[-0.8,-0.5]$, and none for $a\ge-0.3$ or at $\sigma=0.5$. For systems whose master stability function
+is negative only on a bounded window, such as $x$-coupled R\"ossler oscillators~\cite{Pecora1998}, lowering $\kappa$ can
+help, so even this conclusion is specific to the node dynamics.
+
+\begin{figure}[t]
+\centering\includegraphics[width=0.7\textwidth]{exp04/fig07_lorenz_msf.png}
+\caption{Lorenz nodes with linear $x$-coupling and blocks that synchronize alone: largest transverse Lyapunov exponent
+along the quotient trajectory against the inter-cluster weight $a$ for four coupling strengths. Rings: simulation
+synchronized inside both clusters.}
+\label{fig:lorenz}
 \end{figure}
 
 \section{Discussion}
 
-The stability of cluster patterns in signed oscillator networks is a property of the pattern, not of the network: the
-same links can stabilize one pattern and destabilize another, through the factor $\cos(\varphi_q-\varphi_p)$. Almost
-equitable partitions make this explicit by splitting the problem into a small quotient problem and independent
-transverse problems, and remain useful when the links between clusters are uneven, through a two-sided bound.
+For identical Kuramoto oscillators the linear stability of any cluster pattern is the in-phase stability of the signed
+network $W^\ast=A\circ\cos\Delta$. With an almost equitable partition this becomes a small quotient problem and a
+transverse problem, and Theorem~\ref{thm:rescue} answers exactly when repulsion between clusters can stabilize
+clusters that are unstable on their own: when the clusters' own Laplacian is positive on the kernel of the
+cosine-weighted links between them. The threshold is the end of an interval and has computable two-sided bounds. The
+criterion depends on the graph of links between clusters, which also decides whether clusters survive the loss of all
+their own links.
 
-The $\pi$-gauge separates what is new from what is not. Patterns with offsets $0$ and $\pi$ are in-phase states of a
-re-signed network; their analysis reduces to signed-Laplacian definiteness and structural balance. Frustrated
-patterns cannot be reduced in this way, and they behave differently: they need more repulsion to be rescued
-(Fig.~\ref{fig:ring}), their basins are those of a ring with flux $\pi$ (Fig.~\ref{fig:basins}), and they trade robustness
-in one direction for fragility in another. They survive the complete fragmentation of the clusters' own links, because
-each node is pinned by the frustrated forces from the other clusters, but any unevenness in the links between clusters
-displaces them, linearly in $\delta$ and inversely in $\lambda_\perp$.
+Linear stability does not tell collinear from non-collinear patterns. The sine-weighted coupling $B^\ast$ does: it
+displaces non-collinear patterns under any single defect between clusters while collinear patterns remain exact
+equilibria, and, at identical linear response, it makes the non-collinear branch of locked states asymmetric under
+frequency disorder, fold earlier and relock rather than drift. These are oscillator-network versions of the
+distinction between collinear and non-collinear magnetic order~\cite{Henley1989,Dey2020,Chernyshev2006}.
 
-For design, this suggests (i) choosing the target offsets before the coupling, since the in-phase spectrum does not decide
-stability; (ii) spreading the links between clusters so that $\|P_\perp CP_\perp\|$ is small, which makes the uniform
-threshold accurate and avoids the no-rescue configurations of Corollary~\ref{cor:sparse}; and (iii) keeping the links
-between clusters balanced, since that is where frustrated patterns are fragile.
+For design this suggests: choose the target offsets before the coupling, since the in-phase spectrum of $A$ does not
+decide the stability of a pattern~\cite{Menara2022}; check Theorem~\ref{thm:rescue}'s kernel condition before adding
+repulsion, since sparse links can make rescue impossible; and prefer collinear targets when the links between clusters are
+uncertain, since non-collinear patterns are displaced by every defect there.
 
-The same quadratic term, Eq.~\eqref{eq:quad}, separates the classes beyond linear order. Gaugeable patterns have no
-second-order term: their locked branches are odd in the perturbation and they fail by drifting. Frustrated patterns have
-one: it curbs their displacement under damage, makes their response to frequency disorder depend on its sign, and lets
-them relock into another pattern instead of drifting.
-
-For gaugeable patterns, stability is the positive semidefiniteness of a signed Laplacian, which is characterized through
-effective resistance for one or several negative edges~\cite{Zelazo2014,ChenKhong2016,ChenW2016}; our results add
-nothing there beyond the gauge map itself.
-
-Limitations: Kuramoto coupling for the exact results, with Stuart--Landau nodes as the only test beyond it; partitions
-that are exact or nearly exact AEPs; and basins mapped only for rings.
+Limitations: the exact results are for Kuramoto coupling and for exact or nearly exact AEPs; the Stuart--Landau result
+covers the transverse problem of isochronous oscillators with equal cluster amplitudes; the fold and relocking results are
+numerical.
 
 \section*{Data and code availability}
-All code, notebooks and data are at \url{https://github.com/Angelmeera/frustrated-cluster-sync}: module \texttt{src/signedsync.py}, 28 unit tests checking
-every formula, and notebooks 01--09 reproducing every figure.
+All code, notebooks and data are at \url{https://github.com/Angelmeera/frustrated-cluster-sync}: module
+\texttt{src/signedsync.py}, unit tests for the closed-form results, and notebooks 01--10 that reproduce every number and
+figure.
 
 \appendix
 \section{Numerical methods}
 Kuramoto networks were integrated with an adaptive Runge--Kutta scheme (relative and absolute tolerance $10^{-8}$, or
-$10^{-6}$ for the $882$-node FSFN networks) from the target pattern plus Gaussian noise of standard deviation $0.05$,
-unless stated. A pattern is counted as synchronized when every node is within $10^{-3}$ rad of its cluster phase.
-Rescue thresholds were found by bisection on the sign of the smallest transverse eigenvalue. Lorenz networks were
-integrated with LSODA, and transverse Lyapunov exponents along the quotient trajectory were computed with renormalization
-every time unit. FSFNs were generated by edge replacement from $G_0$ (one edge); the generators reproduce the sizes
-($N=2342$, $M=4096$ at $t=4$) and the exact thresholds of Ref.~\cite{Meera2027}. Locked states with heterogeneous
-frequencies or damaged links were found by Newton's method with the pseudo-inverse of $\Ls$, and branches were continued
-with a secant predictor and adaptive steps until the step fell below $10^{-4}$; a fold was accepted when the second
-Laplacian eigenvalue had dropped below $0.05$. Stuart--Landau quotient orbits were integrated for $400$ time units to
-converge, then transverse Floquet exponents were computed over one period (tolerances $10^{-10}$). Random seeds
-(\texttt{numpy.random.default\_rng}) are 2026, 2611, 3003, 404, 505, 606, 707, 808 and 909 for experiments 01--09; ensemble
-sizes are given with each result.
+$10^{-6}$ for the $882$-node FSFN networks) from the target pattern plus Gaussian noise of standard deviation $0.02$--$0.05$,
+for at least eight e-folding times of the slowest linear mode of the target (between $200$ and $3000$ time units). In every
+experiment a pattern counts as synchronized when every node ends within $10^{-3}$ rad of its cluster's circular mean and
+the cluster offsets match the target within $0.05$ rad. Because the dynamics is a gradient flow, such simulations started
+near the pattern test the eigenvalue computation rather than add independent evidence; exact thresholds were found by
+bisection on the sign of $\lambda_\perp$. Locked states with heterogeneous frequencies or damaged links were found by
+Newton's method with the pseudo-inverse of the pattern Laplacian, and branches were continued with a secant predictor and
+adaptive steps until the step fell below $10^{-4}$. Lorenz networks were integrated with LSODA and transverse Lyapunov
+exponents computed with renormalization every time unit. FSFNs were generated by edge replacement from a single edge; the
+generators reproduce the sizes ($N=2342$, $M=4096$ at $t=4$) and the exact thresholds of Ref.~\cite{Meera2027}.
+Stuart--Landau quotient orbits were integrated for $400$ time units, then transverse Floquet exponents computed over one
+period (tolerances $10^{-10}$). Random seeds (\texttt{numpy.random.default\_rng}) are 2026, 2611, 3003, 404, 505, 606, 707
+and 808 for experiments 01--08 (with 707 for part D and 1 for the post-fold runs of experiment 08), 909 and 0 for
+experiment 09, and 1010, 2000--2005 and 3000--3032 for experiment 10.
 
 \begin{thebibliography}{99}
 \bibitem{Pecora2014} L. M. Pecora, F. Sorrentino, A. M. Hagerstrom, T. E. Murphy and R. Roy, Cluster synchronization and isolated desynchronization in complex networks with symmetries, \emph{Nat. Commun.} \textbf{5}, 4079 (2014).
 \bibitem{Sorrentino2016} F. Sorrentino, L. M. Pecora, A. M. Hagerstrom, T. E. Murphy and R. Roy, Complete characterization of the stability of cluster synchronization in complex dynamical networks, \emph{Sci. Adv.} \textbf{2}, e1501737 (2016).
 \bibitem{Cardoso2007} D. M. Cardoso, C. Delorme and P. Rama, Laplacian eigenvectors and eigenvalues and almost equitable partitions, \emph{Eur. J. Combin.} \textbf{28}, 665 (2007).
 \bibitem{Schaub2016} M. T. Schaub, N. O'Clery, Y. N. Billeh, J.-C. Delvenne, R. Lambiotte and M. Barahona, Graph partitions and cluster synchronization in networks of oscillators, \emph{Chaos} \textbf{26}, 094821 (2016).
+\bibitem{Tiberi2017} L. Tiberi, C. Favaretto, M. Innocenti, D. S. Bassett and F. Pasqualetti, Synchronization patterns in networks of Kuramoto oscillators: a geometric approach for analysis and control, in \emph{Proc. 56th IEEE Conf. Decision and Control} (2017); arXiv:1709.06193.
+\bibitem{LuLiuChen2010} W. Lu, B. Liu and T. Chen, Cluster synchronization in networks of coupled nonidentical dynamical systems, \emph{Chaos} \textbf{20}, 013120 (2010).
 \bibitem{Timofeyev2025} T. Timofeyev and A. Patania, Cluster synchronization via graph Laplacian eigenvectors, \emph{Chaos} \textbf{35}, 093109 (2025).
+\bibitem{Menara2019} T. Menara, G. Baggio, D. S. Bassett and F. Pasqualetti, Stability conditions for cluster synchronization in networks of heterogeneous Kuramoto oscillators, \emph{IEEE Trans. Control Netw. Syst.} \textbf{7}(1), 302--314 (2020).
+\bibitem{Menara2022} T. Menara, G. Baggio, D. S. Bassett and F. Pasqualetti, Functional control of oscillator networks, \emph{Nat. Commun.} \textbf{13}, 4721 (2022).
+\bibitem{Ermentrout1992} G. B. Ermentrout, Stable periodic solutions to discrete and continuum arrays of weakly coupled nonlinear oscillators, \emph{SIAM J. Appl. Math.} \textbf{52}, 1665 (1992).
+\bibitem{BronskiDeVille2014} J. C. Bronski and L. DeVille, Spectral theory for dynamics on graphs containing attractive and repulsive interactions, \emph{SIAM J. Appl. Math.} \textbf{74}, 83 (2014).
+\bibitem{Okuda1993} K. Okuda, Variety and generality of clustering in globally coupled oscillators, \emph{Physica D} \textbf{63}, 424 (1993).
+\bibitem{Golomb1992} D. Golomb, D. Hansel, B. Shraiman and H. Sompolinsky, Clustering in globally coupled phase oscillators, \emph{Phys. Rev. A} \textbf{45}, 3516 (1992).
+\bibitem{KoriKuramoto2001} H. Kori and Y. Kuramoto, Slow switching in globally coupled oscillators: robustness and occurrence through delayed coupling, \emph{Phys. Rev. E} \textbf{63}, 046214 (2001).
+\bibitem{Orosz2009} G. Orosz, J. Moehlis and P. Ashwin, Designing the dynamics of globally coupled oscillators, \emph{Prog. Theor. Phys.} \textbf{122}, 611 (2009).
+\bibitem{Jolicoeur1990} Th. Jolicoeur, E. Dagotto, E. Gagliano and S. Bacci, Ground-state properties of the S=1/2 Heisenberg antiferromagnet on a triangular lattice, \emph{Phys. Rev. B} \textbf{42}, 4800 (1990).
+\bibitem{Henley1989} C. L. Henley, Ordering due to disorder in a frustrated vector antiferromagnet, \emph{Phys. Rev. Lett.} \textbf{62}, 2056 (1989).
+\bibitem{Dey2020} S. Dey, E. C. Andrade and M. Vojta, Destruction of long-range order in noncollinear two-dimensional antiferromagnets by random-bond disorder, \emph{Phys. Rev. B} \textbf{101}, 020411(R) (2020).
+\bibitem{Chernyshev2006} A. L. Chernyshev and M. E. Zhitomirsky, Magnon decay in noncollinear quantum antiferromagnets, \emph{Phys. Rev. Lett.} \textbf{97}, 207202 (2006).
+\bibitem{Mattis1976} D. C. Mattis, Solvable spin systems with random interactions, \emph{Phys. Lett. A} \textbf{56}, 421 (1976).
+\bibitem{Toulouse1977} G. Toulouse, Theory of the frustration effect in spin glasses: I, \emph{Commun. Phys.} \textbf{2}, 115 (1977).
+\bibitem{Villain1977} J. Villain, Spin glass with non-random interactions, \emph{J. Phys. C} \textbf{10}, 1717 (1977).
+\bibitem{NagChowdhury2020} S. Nag Chowdhury, D. Ghosh and C. Hens, Effect of repulsive links on frustration in attractively coupled networks, \emph{Phys. Rev. E} \textbf{101}, 022310 (2020).
+\bibitem{Delabays2019} R. Delabays, P. Jacquod and F. D\"orfler, The Kuramoto model on oriented and signed graphs, \emph{SIAM J. Appl. Dyn. Syst.} \textbf{18}, 458 (2019).
+\bibitem{WatanabeStrogatz1993} S. Watanabe and S. H. Strogatz, Integrability of a globally coupled oscillator array, \emph{Phys. Rev. Lett.} \textbf{70}, 2391 (1993).
+\bibitem{WatanabeStrogatz1994} S. Watanabe and S. H. Strogatz, Constants of motion for superconducting Josephson arrays, \emph{Physica D} \textbf{74}, 197 (1994).
+\bibitem{MedvedevTang2015} G. S. Medvedev and X. Tang, Stability of twisted states in the Kuramoto model on Cayley and random graphs, \emph{J. Nonlinear Sci.} \textbf{25}, 1169 (2015).
+\bibitem{Choe2010} C.-U. Choe, T. Dahms, P. H\"ovel and E. Sch\"oll, Controlling synchrony by delay coupling in networks: from in-phase to splay and cluster states, \emph{Phys. Rev. E} \textbf{81}, 025205(R) (2010).
 \bibitem{Hong2011} H. Hong and S. H. Strogatz, Kuramoto model of coupled oscillators with positive and negative coupling parameters: An example of conformist and contrarian oscillators, \emph{Phys. Rev. Lett.} \textbf{106}, 054102 (2011).
 \bibitem{Hong2012} H. Hong and S. H. Strogatz, Mean-field behavior in coupled oscillators with attractive and repulsive interactions, \emph{Phys. Rev. E} \textbf{85}, 056210 (2012).
-\bibitem{Altafini2013} C. Altafini, Consensus problems on networks with antagonistic interactions, \emph{IEEE Trans. Autom. Control} \textbf{58}, 935 (2013).
+\bibitem{Altafini2013} C. Altafini, Consensus problems on networks with antagonistic interactions, \emph{IEEE Trans. Autom. Control} \textbf{58}(4), 935--946 (2013).
 \bibitem{Leyva2006} I. Leyva, I. Sendi\~na-Nadal, J. A. Almendral and M. A. F. Sanju\'an, Sparse repulsive coupling enhances synchronization in complex networks, \emph{Phys. Rev. E} \textbf{74}, 056112 (2006).
 \bibitem{Anderson2012} D. Anderson, A. Tenzer, G. Barlev, M. Girvan, T. M. Antonsen and E. Ott, Multiscale dynamics in communities of phase oscillators, \emph{Chaos} \textbf{22}, 013102 (2012), doi:10.1063/1.3672513.
 \bibitem{NagChowdhury2024} S. Nag Chowdhury, M. S. Anwar and D. Ghosh, Cluster formation due to repulsive spanning trees in attractively coupled networks, \emph{Phys. Rev. E} \textbf{109}, 044314 (2024).
 \bibitem{Hens2013} C. R. Hens, O. I. Olusola, P. Pal and S. K. Dana, Oscillation death in diffusively coupled oscillators by local repulsive link, \emph{Phys. Rev. E} \textbf{88}, 034902 (2013).
-\bibitem{SolisPerales2025} G. Solis-Perales \emph{et al.}, Design of stable signed Laplacian matrices with mixed attractive--repulsive couplings for complete in-phase synchronization, \emph{Mathematics} \textbf{13}, 2741 (2025).
+\bibitem{SolisPerales2025} G. Solis-Perales \emph{et al.}, Design of stable signed Laplacian matrices with mixed attractive--repulsive couplings for complete in-phase synchronization, \emph{Mathematics} \textbf{13}, 2741 (2025), doi:10.3390/math13172741. \fix{full author list}
 \bibitem{Yoon2026} J. Yoon and C. Kuehn, Stability of phase-locked states in signed Kuramoto networks: structure versus adaptation, arXiv:2602.11981 (2026).
-\bibitem{Zelazo2014} D. Zelazo and M. B\"urger, On the definiteness of the weighted Laplacian and its connection to effective resistance, in \emph{Proc. 53rd IEEE Conf. Decision and Control} (2014); arXiv:1408.2187.
-\bibitem{ChenKhong2016} Y. Chen, S. Z. Khong and T. T. Georgiou, On the definiteness of graph Laplacians with negative weights: geometrical and passivity-based approaches, in \emph{Proc. American Control Conf.} (2016).
-\bibitem{ChenW2016} W. Chen, D. Wang, J. Liu, T. Ba\c{s}ar, K. H. Johansson and L. Qiu, On semidefiniteness of signed Laplacians with application to microgrids, \emph{IFAC-PapersOnLine} \textbf{49}(22), 97--102 (2016), doi:10.1016/j.ifacol.2016.10.379.
-\bibitem{Menara2019} T. Menara, G. Baggio, D. S. Bassett and F. Pasqualetti, Stability conditions for cluster synchronization in networks of heterogeneous Kuramoto oscillators, \emph{IEEE Trans. Control Netw. Syst.} \textbf{7}(1), 302--314 (2020).
+\bibitem{Zelazo2014} D. Zelazo and M. B\"urger, On the definiteness of the weighted Laplacian and its connection to effective resistance, in \emph{Proc. 53rd IEEE Conf. Decision and Control}, 2895--2900 (2014).
+\bibitem{ChenKhong2016} Y. Chen, S. Z. Khong and T. T. Georgiou, On the definiteness of graph Laplacians with negative weights: geometrical and passivity-based approaches, in \emph{Proc. American Control Conf.}, 2488--2493 (2016).
+\bibitem{ChenW2016} W. Chen, D. Wang, J. Liu, T. Ba\c{s}ar, K. H. Johansson and L. Qiu, On semidefiniteness of signed Laplacians with application to microgrids, \emph{IFAC-PapersOnLine} \textbf{49}(22), 97--102 (2016).
 \bibitem{Kuramoto1984} Y. Kuramoto, \emph{Chemical Oscillations, Waves, and Turbulence} (Springer, Berlin, 1984).
 \bibitem{Wiley2006} D. A. Wiley, S. H. Strogatz and M. Girvan, The size of the sync basin, \emph{Chaos} \textbf{16}, 015103 (2006).
 \bibitem{Pecora1998} L. M. Pecora and T. L. Carroll, Master stability functions for synchronized coupled systems, \emph{Phys. Rev. Lett.} \textbf{80}, 2109 (1998).
