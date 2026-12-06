@@ -182,7 +182,7 @@ def test_quadratic_term_taylor_and_gauge():
     exact = ss.pattern_residual(A, th + d)
     second = ss.pattern_residual(A, th) - ss.pattern_laplacian(A, th) @ d + ss.quadratic_term(A, th, d)
     assert np.abs(exact - second).max() < 1e-7            # O(d^3)
-    th_g = ss.cluster_pattern(part, [0.0, np.pi, 0.0], n)  # gaugeable: no quadratic term
+    th_g = ss.cluster_pattern(part, [0.0, np.pi, 0.0], n)  # collinear: no quadratic term
     assert np.abs(ss.quadratic_term(A, th_g, d)).max() < 1e-12
 
 
