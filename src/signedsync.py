@@ -498,7 +498,7 @@ def fsfn_threshold(generator: str) -> float:
 
 def quadratic_term(A: np.ndarray, theta: np.ndarray, d: np.ndarray) -> np.ndarray:
     """Second-order term of the Kuramoto field at theta: Q_i = -1/2 sum_j A_ij sin(theta_j - theta_i) (d_j - d_i)^2.
-    It vanishes when every linked pair has sin(theta_j - theta_i) = 0 (offsets 0 or pi: gaugeable patterns)."""
+    It vanishes when every linked pair has sin(theta_j - theta_i) = 0 (offsets 0 or pi: collinear patterns)."""
     dth = theta[None, :] - theta[:, None]
     dd = d[None, :] - d[:, None]
     return -0.5 * (A * np.sin(dth) * dd ** 2).sum(axis=1)
@@ -524,3 +524,87 @@ def locked_state(A: np.ndarray, theta0: np.ndarray, domega=None, iters: int = 60
             return th, True
         th = th + np.linalg.pinv(pattern_laplacian(A, th), rcond=1e-10) @ r
     return th, False
+
+
+# ---------------------------------------------------------------------------
+# Rescue threshold (Theorem 5) and fold normal form (Theorem 13)
+# ---------------------------------------------------------------------------
+
+def transverse_basis(partition, n: int) -> np.ndarray:
+    """Orthonormal basis (n x (n - k)) of the transverse space X: zero sum on every cell."""
+    cols = []
+    for c in partition:
+        Y = np.zeros((n, len(c) - 1))
+        Y[list(c), :] = null_space(np.ones((1, len(c))))
+        cols.append(Y)
+    return np.hstack(cols)
+
+
+def rescue_analysis(A_in: np.ndarray, A_out: np.ndarray, partition, phases, tol: float = 1e-9) -> dict:
+    """Theorem 5 for A(w) = A_in + w A_out at the cluster pattern `phases`.
+
+    H = L(A_in)|_X, M = L(A_out o cos Delta)|_X, K = ker M. If M is PSD, a rescue exists iff H is positive
+    definite on K, and then the exact threshold is the generalized eigenvalue
+        w* = max(0, -lambda_min(M_R^{-1/2} S M_R^{-1/2})),
+    with S = H_RR - H_RK H_KK^{-1} H_KR the Schur complement on R = K^perp in X. Also returns the Weyl lower bound
+    and the Schur upper bound max(0, -lambda_min(S)) / gamma of the paper.
+    """
+    n = len(A_in)
+    th = cluster_pattern(partition, phases, n)
+    X = transverse_basis(partition, n)
+    H = X.T @ laplacian(A_in) @ X
+    H = 0.5 * (H + H.T)
+    M = X.T @ laplacian(A_out * np.cos(th[None, :] - th[:, None])) @ X
+    M = 0.5 * (M + M.T)
+    em, V = np.linalg.eigh(M)
+    scale = max(1.0, np.abs(em).max())
+    out = {"M_psd": bool(em.min() > -tol * scale), "dimK": int((np.abs(em) <= tol * scale).sum()),
+           "muH": float(np.linalg.eigvalsh(H).min()), "H": H, "M": M}
+    out["lam"] = lambda w: float(np.linalg.eigvalsh(H + w * M).min())
+    if not out["M_psd"]:
+        return out
+    K, R = V[:, em <= tol * scale], V[:, em > tol * scale]
+    out["HK_min"] = float(np.linalg.eigvalsh(K.T @ H @ K).min()) if K.shape[1] else np.inf
+    out["rescuable"] = bool(out["HK_min"] > tol)
+    out["lower"] = max(0.0, -out["muH"] / em.max())
+    if out["rescuable"]:
+        if K.shape[1]:
+            HKK, HKR, HRR = K.T @ H @ K, K.T @ H @ R, R.T @ H @ R
+            S = HRR - HKR.T @ np.linalg.solve(HKK, HKR)
+        else:
+            S = R.T @ H @ R
+        MR = R.T @ M @ R
+        gam = float(np.linalg.eigvalsh(MR).min())
+        er, Vr = np.linalg.eigh(MR)
+        MRih = Vr @ np.diag(er ** -0.5) @ Vr.T
+        out["exact"] = max(0.0, -float(np.linalg.eigvalsh(MRih @ S @ MRih).min()))
+        out["upper"] = max(0.0, -float(np.linalg.eigvalsh(S).min())) / gam
+    return out
+
+
+def normal_form_coefficients(A: np.ndarray, theta: np.ndarray, u=None) -> dict:
+    """Coefficients of the reduced equation s (u.v - b a) = lambda a - c2 a^2 - c3eff a^3 (Theorem 13).
+
+    lambda, v: smallest nonzero eigenvalue of L* = L(A o cos Delta) and its unit eigenvector (assumed simple);
+    c2 = <v, Q(v)> = (1/2) sum_{i<j} B*_ij (v_j - v_i)^3, c3 = (1/6) sum_{i<j} W*_ij (v_j - v_i)^4,
+    c3eff = c3 + 2 Q(v).G Q(v) and b = -2 Q(v).G u, where G is the pseudo-inverse of L* on span{v, 1}^perp.
+    """
+    n = len(theta)
+    D = theta[None, :] - theta[:, None]
+    W, B = A * np.cos(D), A * np.sin(D)
+    L = laplacian(W)
+    ev, V = np.linalg.eigh(L + np.ones((n, n)) * (1e3 / n))
+    lam, v = float(ev[0]), V[:, 0]
+    Dv = v[None, :] - v[:, None]
+    c2 = 0.25 * float((B * Dv ** 3).sum())
+    c3 = float((W * Dv ** 4).sum()) / 12.0
+    Qv = quadratic_term(A, theta, v)
+    Pi = np.eye(n) - np.outer(v, v) - np.ones((n, n)) / n
+    G = np.linalg.pinv(Pi @ L @ Pi, rcond=1e-12)
+    out = {"lam": lam, "v": v, "gap": float(ev[1] - ev[0]), "c2": c2, "c3": c3,
+           "c3eff": c3 + 2.0 * float(Qv @ G @ Qv)}
+    if u is not None:
+        u = np.asarray(u, float)
+        out["b"] = -2.0 * float(Qv @ G @ u)
+        out["uv"] = float(u @ v)
+    return out

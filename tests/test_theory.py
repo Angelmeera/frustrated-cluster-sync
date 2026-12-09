@@ -1,4 +1,4 @@
-"""Numerical checks of every statement in paper/theory.tex."""
+"""Numerical checks of the statements of paper/theory.tex (the earlier theory note) that the manuscript keeps."""
 import os
 import sys
 
