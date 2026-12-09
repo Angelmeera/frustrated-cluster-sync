@@ -30,10 +30,13 @@ Sources:
 | Solidus for fractions in text (general) | Fixed: in-line fractions now use "/"; large displayed fractions kept built-up, as in published Chaos articles (production restyles them) |
 | No footnotes in the text (general) | None |
 | Figures embedded, captioned, cited and numbered in order; parts labelled (a), (b) (general) | Compliant (Figs. 1–5, all panels labelled) |
-| Figure text ≥8 pt, lines ≥0.5 pt, 300 dpi for colour (general) | Labels ≥8 pt (since rev 4). PNGs are 2100 px wide = 300 dpi at full page width |
+| Figure text ≥8 pt, lines ≥0.5 pt, 300 dpi for colour (general) | Labels 8.5–9 pt, lines ≥0.5 pt. PNGs drawn at 6.69 in (the AIP two-column maximum, 17 cm), 2007 px = 300 dpi, RGB (pre-submission audit) |
+| Figure labels: first word of each phrase capitalized, quantity symbols italic, units after a slash (graphics) | Fixed in the audit: sentence case on all axis labels, titles and legends; "Largest spread in a cluster / rad" |
+| Colours must reproduce in black and white; colour online is free (graphics) | Fixed in the audit: every colour series also has its own marker (circles, squares, triangles, diamonds); captions name the markers. Checked in grayscale |
+| Production files at acceptance: colour figures as 300 dpi TIFF/EPS/PS, RGB (graphics) | Not needed for the first submission (PNG is accepted, embedded in the PDF). Export TIFFs from `make_figures.py` at acceptance |
 | Alt text for every figure, separate .txt/.docx, "Figure 1: …" (general; required at revision) | `paper/alt_text.txt`, 35–41 words each, one summary per figure |
 | Appendix headings descriptive, labelled A, B (general) | "Appendix A: Numerical methods", "Appendix B: Beyond phase oscillators" |
-| References numbered, with authors, journal, volume, page, year; all cited (general) | 74 references, all cited, in citation order |
+| References numbered, with authors, journal, volume, page, year; all cited (general) | 74 references, all cited, in citation order. Audit: 70 checked against Crossref (title, journal, volume, pages, year) and Ochab–Góra against the publisher page; the Strogatz and Kuramoto textbooks and Toulouse 1977 (not in Crossref) are standard classics, not looked up; Finsler year corrected to 1936; serial comma added before "and" in 38 author lists (AIP style) |
 | Conflict of interest statement, even if none (general) | Present |
 | Ethics approval statement (only for human/animal research) (general) | Not applicable |
 | CRediT author contributions (general, authorship policy) | Present, both authors |
