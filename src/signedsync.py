@@ -498,7 +498,7 @@ def fsfn_threshold(generator: str) -> float:
 
 def quadratic_term(A: np.ndarray, theta: np.ndarray, d: np.ndarray) -> np.ndarray:
     """Second-order term of the Kuramoto field at theta: Q_i = -1/2 sum_j A_ij sin(theta_j - theta_i) (d_j - d_i)^2.
-    It vanishes when every linked pair has sin(theta_j - theta_i) = 0 (offsets 0 or pi: gaugeable patterns)."""
+    It vanishes when every linked pair has sin(theta_j - theta_i) = 0 (offsets 0 or pi: collinear patterns)."""
     dth = theta[None, :] - theta[:, None]
     dd = d[None, :] - d[:, None]
     return -0.5 * (A * np.sin(dth) * dd ** 2).sum(axis=1)
