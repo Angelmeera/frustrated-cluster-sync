@@ -1,7 +1,7 @@
-# Repulsion-rescued cluster synchronization
+# Rescue of cluster synchronization in signed oscillator networks
 
-Code, notebooks and data for *Repulsion-rescued cluster synchronization in signed oscillator networks: collinear and
-non-collinear patterns* (manuscript in `paper/`).
+Code, notebooks and data for *Rescue of cluster synchronization in signed oscillator networks: exact thresholds and when
+repulsion is essential* (manuscript in `paper/`).
 
 **Question.** When do networks with both attractive and repulsive links hold identical oscillators in stable,
 separate synchronized clusters at fixed phase offsets?
