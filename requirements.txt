@@ -1,5 +1,7 @@
-numpy
-scipy
-matplotlib
-pytest
+# Versions used to produce the results and figures (Python 3.11+)
+numpy==2.5.3
+scipy==1.18.1
+matplotlib==3.11.2
+pillow
+pytest==9.1.1
 jupyter

@@ -29,10 +29,10 @@ separate synchronized clusters at fixed phase offsets?
 | Folder | Contents |
 |---|---|
 | `src/signedsync.py` | Shared module: signed blocks, Laplacians, AEP check and spectrum split, pattern Laplacian and stability, π-gauge, transverse bracket, strict pattern test (`holds_pattern`, `settle_time`), fractal scale-free networks (Yakubo–Fujiki), percolation, Kuramoto simulator, first- and second-order locked-state response. |
-| `tests/` | `python -m pytest tests` (35 tests): the module, the statements of `paper/theory.tex` kept in the paper, and the third-revision results (`test_revision3.py`). |
+| `tests/` | `python -m pytest tests` (38 tests): the module, the statements of `paper/theory.tex` kept in the paper, and the results added in later revisions. |
 | `notebooks/` | One notebook per experiment, numbered 01–13. Run from inside `notebooks/`. |
 | `results/expNN/` | Data (`.npy`/`.npz`) and figures written by notebook NN. |
-| `paper/` | `manuscript.tex/.pdf` (the paper, REVTeX/AIP format), `alt_text.md` (figure alt text), `make_figures.py` (draws the five paper figures from `results/`), `theory.tex/.pdf` (statements and proofs), `literature_check.md`. |
+| `paper/` | `manuscript.tex/.pdf` (the paper, REVTeX/AIP format), `alt_text.txt` (figure alt text), `make_figures.py` (draws the five paper figures from `results/`), `theory.tex/.pdf` (an earlier theory note with longer proofs; where it differs, the manuscript is authoritative). |
 
 ## Setup
 
