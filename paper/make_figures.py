@@ -1,7 +1,7 @@
 """Draw the five figures of the manuscript from the results stored by notebooks 02, 03, 06, 10 and 11.
 
-The figures are drawn at their printed width (6.69 in, the AIP maximum for a two-column figure) so that every label is
-at least 8 pt. Run from the repository root or from paper/:  python paper/make_figures.py
+The figures are drawn at close to their printed width (6.69 in; a Physical Review two-column figure is set at 7.0 in)
+so that every label is at least 8 pt, i.e. capitals at least 2 mm high. Run from the repository root or from paper/:  python paper/make_figures.py
 """
 import os
 import sys
@@ -18,7 +18,7 @@ RES = os.path.join(ROOT, "results")
 sys.path.insert(0, os.path.join(ROOT, "src"))
 import signedsync as ss  # noqa: E402
 
-WIDTH = 6.69  # inches, AIP maximum printed width of a two-column figure (17 cm)
+WIDTH = 6.69  # inches; set at the full two-column width (7.0 in) in Physical Review, so labels grow slightly
 plt.rcParams.update({
     "font.size": 9, "axes.titlesize": 9, "axes.labelsize": 9, "xtick.labelsize": 8.5, "ytick.labelsize": 8.5,
     "legend.fontsize": 8.5, "figure.dpi": 100, "savefig.dpi": 300, "lines.markersize": 4,
@@ -132,7 +132,7 @@ def fig_spread():
         axes[0].loglog(r[:, 2], r[:, 4], mks[c], ms=3, color=cols[c], alpha=0.75,
                        label=f"$w={c}\\,w^\\ast$, $\\lambda_\\perp={r[0, 3]:.2f}$")
         axes[1].semilogx(r[:, 2], r[:, 4] / r[:, 6], mks[c], ms=3, color=cols[c], alpha=0.75)
-    axes[0].set(xlabel="Partition error $\\delta$", ylabel="Largest spread in a cluster / rad",
+    axes[0].set(xlabel="Partition error $\\delta$", ylabel="Largest spread in a cluster (rad)",
                 title="(a) Spread against $\\delta$")
     h, lab = axes[0].get_legend_handles_labels()
     axes[1].legend(h, lab, loc="center right")
@@ -181,7 +181,7 @@ FILES = ["exp02/fig04_ring6_rescue.png", "exp06/fig09_nonuniform.png", "exp10/fi
 
 
 def to_rgb():
-    """AIP production takes RGB images: drop the alpha channel matplotlib writes, keeping 300 dpi."""
+    """Drop the alpha channel matplotlib writes (production takes RGB), keeping 300 dpi."""
     from PIL import Image
     for f in FILES:
         path = os.path.join(RES, f)
