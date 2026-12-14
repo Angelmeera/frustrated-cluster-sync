@@ -112,7 +112,7 @@ def fig_rev():
     for ci in range(3):
         Rb = rowsB[rowsB[:, 0] == ci]
         ax[1].plot(Rb[:, 2], Rb[:, 3], ls="none", ms=3.5, alpha=0.8, label=names[ci], **styles[ci])
-    ax[1].axvline(ss.fsfn_threshold("B"), color="k", lw=0.8, ls="--")
+    ax[1].axvline(ss.fsfn_threshold("B"), color="k", lw=0.8, ls="--", ymax=0.55)  # stop below the legend
     ax[1].axhline(0, color="k", lw=0.8)
     ax[1].set(xlabel="Fraction $p$ of links kept in cells", ylabel="$\\lambda_\\perp$", title="(b) Fragmentation")
     ax[1].set_ylim(-0.05, 2.75)
@@ -139,9 +139,9 @@ def fig_spread():
     fig, axes = plt.subplots(1, 2, figsize=(WIDTH, 2.7))
     for c in cs:
         r = recB[(recB[:, 0] == c) & (recB[:, 7] == 0)]
-        axes[0].loglog(r[:, 2], r[:, 4], mks[c], ms=3, color=cols[c], alpha=0.75,
+        axes[0].loglog(r[:, 2], r[:, 4], mks[c], ms=3, color=cols[c], mec="0.15", mew=0.5, alpha=0.75,
                        label=f"$w={c}\\,w^\\ast$, $\\lambda_\\perp={r[0, 3]:.2f}$")
-        axes[1].semilogx(r[:, 2], r[:, 4] / r[:, 6], mks[c], ms=3, color=cols[c], alpha=0.75)
+        axes[1].semilogx(r[:, 2], r[:, 4] / r[:, 6], mks[c], ms=3, color=cols[c], mec="0.15", mew=0.5, alpha=0.75)
     axes[0].set(xlabel="Partition error $\\delta$", ylabel="Largest spread in a cluster (rad)",
                 title="(a) Spread against $\\delta$")
     h, lab = axes[0].get_legend_handles_labels()

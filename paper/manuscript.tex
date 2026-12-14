@@ -4,6 +4,7 @@
 \usepackage{mathtools}
 \usepackage{xcolor}
 \usepackage{enumitem}
+\usepackage{xurl}
 \usepackage[hidelinks]{hyperref}
 
 \graphicspath{{../results/}}
@@ -47,9 +48,9 @@ gauge removes is needed only by noncollinear patterns, with offsets outside $\{0
 120$^\circ$ state of the triangular lattice with nearest- and next-nearest-neighbor repulsion; when every link between
 clusters acts attractively in the cosine-weighted coupling, it is needed exactly when the signed graph of links
 between clusters is not structurally balanced. Noncollinear patterns also carry flows, given by the sine-weighted
-coupling, on their links: a defect on a link that carries flow displaces the pattern, and near the rescue threshold
-frequency disorder makes the locked branch fold on one side first, to leading order, when the links between clusters
-are nonuniform. We give closed forms for twisted states on rings of clusters, splay states, and the triangular
+coupling, on their links: a defect on a link that carries flow displaces the pattern, and near the rescue threshold,
+frequency disorder generically makes the locked branch fold on one side first, to leading order, when the links
+between clusters are nonuniform. We give closed forms for twisted states on rings of clusters, splay states, and the triangular
 lattice.
 \end{abstract}
 
@@ -69,8 +70,8 @@ oscillation altogether~\cite{Hens2013}.
 
 For Kuramoto oscillators the linearization at a phase-locked pattern $\theta^\ast$ is the signed Laplacian of the
 cosine-weighted matrix $W^\ast_{ij}=A_{ij}\cos(\theta^\ast_j-\theta^\ast_i)$. This is classical:
-Ermentrout~\cite{Ermentrout1992} showed that a locked state is stable when every weight $a_{ij}H'(\Delta_{ij})$ is
-nonnegative on a connected graph; Bronski and DeVille~\cite{BronskiDeVille2014} counted unstable directions from the
+Ermentrout~\cite{Ermentrout1992} showed that a locked state is stable when, for every link, the coupling weight times
+the slope of the coupling function at the link's phase difference is nonnegative on a connected graph; Bronski and DeVille~\cite{BronskiDeVille2014} counted unstable directions from the
 negative weights of exactly this matrix; and Menara et al.~\cite{Menara2022} used it to design networks that stabilize
 prescribed phase patterns, choosing $A_{ij}>0$ when $|\theta^\ast_j-\theta^\ast_i|<\pi/2$ and $A_{ij}<0$ otherwise. In
 cluster states of globally coupled oscillators the transverse (``splitting'') eigenvalue of a cluster is a sum of
@@ -111,8 +112,8 @@ order, through the sine-weighted coupling $B^\ast=A\circ\sin\Delta$, which vanis
 $B^\ast_{ij}$ is the flow carried by link $ij$, the loop flow of Kuramoto models on cycles~\cite{Delabays2016,Delabays2017,Coletta2016,ManikTimmeWitthaut2017}, and as in supply networks, where a line outage redistributes flows in
 proportion to the load of that line~\cite{Witthaut2016,Manik2017,Ronellenfitsch2017}, a defect on a link between
 clusters displaces a pattern only if the link is loaded, that is, at offsets other than $0$ and $\pi$
-(Proposition~\ref{prop:defects}). $B^\ast$ also breaks the $\pm\delta\omega$ symmetry of locked branches under frequency
-disorder. Near the rescue threshold the normal form of a locked branch is generically an imperfect transcritical
+(Proposition~\ref{prop:defects}). $B^\ast$ also breaks the symmetry of locked branches between frequency disorder $\delta\omega$ and its
+reverse $-\delta\omega$. Near the rescue threshold the normal form of a locked branch is generically an imperfect transcritical
 bifurcation for noncollinear patterns, when the quadratic coefficient that $B^\ast$ supplies is nonzero, and an
 imperfect pitchfork for collinear patterns and for noncollinear patterns with uniform links between
 clusters~\cite{Strogatz2015} (Theorem~\ref{thm:fold}). So a pattern that needs repulsion is necessarily one whose
@@ -122,7 +123,8 @@ come with explicit formulas on networks with almost equitable partitions.
 
 We use ``collinear'' and ``noncollinear'' rather than ``frustrated'': frustration in the sense of Toulouse and
 Villain~\cite{Toulouse1977,Villain1977} is a property of the signed network (an unbalanced cycle), whereas our
-distinction is a property of the pattern. A balanced ring can carry a noncollinear twist, and an unbalanced one can carry
+distinction is a property of the pattern. A balanced ring can carry a noncollinear twisted state, with equal offsets between neighboring clusters, and an
+unbalanced one can carry
 a collinear pattern.
 
 \paragraph*{Relation to the closest work.} Menara et al.~\cite{Menara2022} used the cosine-scaled Laplacian and the
@@ -179,7 +181,8 @@ At a locked state $\theta^\ast$ define
 \begin{equation}\label{eq:WB}
 W^\ast_{ij}=A_{ij}\cos(\theta^\ast_j-\theta^\ast_i),\qquad B^\ast_{ij}=A_{ij}\sin(\theta^\ast_j-\theta^\ast_i).
 \end{equation}
-The Jacobian is $-\sigma\Ls$ with $\Ls=L(W^\ast)$, the \emph{pattern Laplacian}. Since the flow is a gradient,
+With $(\Delta x)_{ij}=x_j-x_i$ and $\Delta=\Delta\theta^\ast$, this reads $W^\ast=A\circ\cos\Delta$ and
+$B^\ast=A\circ\sin\Delta$, where $\circ$ is the entrywise (Hadamard) product. The Jacobian is $-\sigma\Ls$ with $\Ls=L(W^\ast)$, the \emph{pattern Laplacian}. Since the flow is a gradient,
 $\theta^\ast$ is linearly (exponentially) stable modulo rotation if and only if $\Ls\succeq0$ with kernel $\operatorname{span}\{\one\}$,
 and unstable if $\Ls$ has a negative eigenvalue. In the comoving variable $\psi=\theta-\theta^\ast$ the dynamics read
 exactly
@@ -209,7 +212,7 @@ $\lambda_\perp=\min\operatorname{spec}(\Ls|_X)$.
 \textit{Proof.}
 Inside a cell $\sin0=0$; into $V_q$ each node of $V_p$ sees $d_{pq}s_{pq}$, and the factor $c_{pq}$ depends only on the
 cells. $N\Ls_\pi$ with $N=\operatorname{diag}(n_p)$ is symmetric, and $X$ is invariant because $\Ls$ is symmetric.
-\hfill$\blacksquare$
+\hspace*{\fill}$\blacksquare$
 
 \begin{definition}[Collinearity]
 $\theta^\ast$ is \emph{collinear} if every offset $\varphi_q-\varphi_p$ between linked cells lies in $\{0,\pi\}$, that is,
@@ -223,16 +226,17 @@ constant on cells, and $\Ls=L(D_gAD_g)$.
 \end{lemma}
 \textit{Proof.}
 $\sin(\theta_j+\pi g_j-\theta_i-\pi g_i)=(-1)^{g_i+g_j}\sin(\theta_j-\theta_i)$.
-\hfill$\blacksquare$
+\hspace*{\fill}$\blacksquare$
 
 Lemma~\ref{lem:gauge} is the Mattis gauge~\cite{Mattis1976}. For oscillators it is related to the ``0--$\pi$
 rule''~\cite{NagChowdhury2020}, an assignment of phases on networks with repulsive links, and to the treatment of
-oriented signed cycles in Ref.~\onlinecite{Delabays2019}. Two remarks fix what is and is
+oriented signed cycles in Ref.~\cite{Delabays2019}. Two remarks fix what is and is
 not special about noncollinear patterns. First, by \eqref{eq:psi} the \emph{linear} stability of any pattern, collinear
 or not, is the in-phase question for the signed network $W^\ast$, so results on the definiteness of signed
 Laplacians~\cite{Zelazo2014,ChenKhong2016,ChenW2016} apply to both classes. Second, the gauge can relate noncollinear
 patterns to each other: on an even ring of clusters with repulsive neighbor links, shifting every other cluster by $\pi$
-maps the $q=2$ twist of six clusters to a $-60^\circ$ twist of an attractive ring with identical spectrum. Repulsion
+maps the twisted state of six clusters with offset $2\pi q/6$, $q=2$, between neighboring clusters to a $-60^\circ$
+twisted state of an attractive ring with identical spectrum. Repulsion
 cannot be removed by a gauge only on unbalanced cell graphs, such as odd rings or the triangle of three mutually
 repelling clusters that carries the splay state.
 
@@ -287,7 +291,7 @@ $Mx=-\nu x$ with $\nu>0$ the Rayleigh quotient of $x$ tends to $-\infty$; a conc
 positive on a bounded interval or nowhere. (iii) $L(A_{\mathrm{out}}\circ\cos\Delta)$ is the Laplacian of a graph with
 nonnegative weights, hence positive semidefinite with kernel the vectors constant on the components of $G^\ast$;
 restricting to $X$ preserves both facts.
-\hfill$\blacksquare$
+\hspace*{\fill}$\blacksquare$
 
 The existence part of (i) and its converse are the strict Finsler lemma~\cite{Finsler1937,Debreu1952}: a quadratic form
 that is positive on the kernel of a positive semidefinite form becomes positive definite after adding a large enough
@@ -321,7 +325,7 @@ switching used for consensus on signed networks by Altafini~\cite{Altafini2013}.
 so deleting links leaves the residual $B^\ast\one$ zero. The difference of the pattern Laplacians is $-L(W^\ast_-)$, where
 $W^\ast_-\le0$ collects the deleted entries of $W^\ast$; the Laplacian of nonpositive weights is negative semidefinite,
 and both Laplacians annihilate $\one$.
-\hfill$\blacksquare$
+\hspace*{\fill}$\blacksquare$
 
 On a balanced cell graph, ``repulsion rescues a collinear pattern'' under (iii) is therefore ``attraction rescues the
 in-phase state of $D_gAD_g$''. Balance here refers to the cell graph: the network of Fig.~\ref{fig:ring} contains
@@ -394,7 +398,7 @@ $\sum_p\epsilon_p=0$, $V-V(\theta^\ast)=\pm(\sigma wm^2/6)\sum_p\epsilon_p^3+O(\
 $k\ge3$. (b)
 $\sum_{q\ne p}\cos(2\pi(q-p)/k)=-1$ gives $s_p=r$ and $\Ls_\pi=rw\,Y$ with $Y=(zz^\ast+\bar zz^\top)/2$,
 $z_p=e^{2\pi\mathrm ip/k}$, whose eigenvalues are $k/2$ (twice) and $0$.
-\hfill$\blacksquare$
+\hspace*{\fill}$\blacksquare$
 
 The threshold in (a) depends on the twist only through $|c|$, so on a ring of six clusters the collinear twist $q=3$
 needs half the repulsion of the noncollinear twist $q=2$; after the gauge this is the ratio of the cosines of the gauged
@@ -430,7 +434,7 @@ $\min_p(\mu_{\min}(L_p)+ws_p)-w\|C_\perp\|_2\le\lambda_\perp\le\min_p(\mu_{\min}
 \textit{Proof.}
 Upper: a transverse eigenvector of $L_p$ extended by zero has Rayleigh quotient $\mu_{\min}(L_p)+ws_p$, since $C$ has no
 entries inside a cell. Lower: Weyl's inequality.
-\hfill$\blacksquare$
+\hspace*{\fill}$\blacksquare$
 
 So the uniform formula is always a necessary condition for rescue. For a perfect matching $\Pi$ between two antiphase
 cells, $G^\ast$ consists of the matched pairs and $K=\{(x,\Pi x):x\perp\one\}$; Theorem~\ref{thm:rescue} then says that
@@ -492,7 +496,7 @@ this is the ``driven cluster'' of Lu, Liu, and Chen~\cite{LuLiuChen2010}. With a
 $H$, so keeping a fraction $p=0$ of the cells' own links, that is, removing all of them, is the worst case, and there the cells play no role at all. We
 illustrate this with cells that are hierarchical fractal scale-free networks (FSFNs) of Yakubo and
 Fujiki~\cite{Yakubo2022}, generation 3 of their triangle-free generator ($294$ nodes, bond-percolation threshold
-$p_c=0.6288$), the networks whose percolation scaling was measured in Ref.~\onlinecite{Meera2027}, joined by $r$ regular
+$p_c=0.6288$), the networks whose percolation scaling was measured in Ref.~\cite{Meera2027}, joined by $r$ regular
 repulsive links per node built from $r$ cyclic shifts with permuted rows and columns. Between two cells of $m$ nodes this
 graph is connected if and only if the differences of the shifts have no common factor with $m$; for $m=294$ that fails in $16\%$ of
 random draws with $r=4$ and in $71\%$ with $r=2$ (notebook 13). In the three networks drawn with $r=4$, the three-cluster
@@ -566,7 +570,7 @@ $d_1$. The matrix $\Ls_0$ commutes with $P_\perp$ and has spectrum in $[\lambda_
 bounds on $P_\perp d_1=(\Ls_0)^+P_\perp r$. For $i\in V_p$, $(P_\perp r)_i=\sum_{q\ne p}s_{pq}\Xi_{iq}$ with
 $\Xi=-(L(A)P-PL_\pi)$, and Cauchy-Schwarz gives $\|P_\perp r\|\le\beta\delta$. (c) $r_i=\varepsilon s_{pq}$, $r_j=-\varepsilon
 s_{pq}$, and projecting out the cell means gives the formula.
-\hfill$\blacksquare$
+\hspace*{\fill}$\blacksquare$
 
 Since $B^\ast_{ij}$ is the flow carried by link $ij$, (a)--(c) are the statement, known for oscillator models of power
 grids, that the response to a changed link is proportional to the flow it carries: (b) is the network susceptibility of
@@ -637,7 +641,7 @@ leaves $\delta\omega$ invariant.
 (a) As in Lemma~\ref{lem:split}(a). (b) Implicit function theorem. (c) $\sin$ is odd and offsets $0,\pi$ are fixed by
 negation modulo $2\pi$. If $\tau$ is as stated, $\theta\mapsto-\theta\circ\tau$ maps locked states for $\delta\omega$ to locked
 states for $-\delta\omega\circ\tau=-\delta\omega$.
-\hfill$\blacksquare$
+\hspace*{\fill}$\blacksquare$
 
 To isolate $B^\ast$ we compared, on rings of cells, a noncollinear twist with the collinear twist $q=k/2$ at couplings
 that make $W^\ast$ the same matrix, so that the two patterns have identical linear response. To match $W^\ast$, the
@@ -661,7 +665,7 @@ isolates the part of such asymmetry that comes from $B^\ast$.
 \begin{theorem}[Fold asymmetry]\label{thm:fold}
 Let $\delta\omega=su$ with $u\perp\one$ and $\sigma=1$, and let $\theta(s)$ be the locked branch through $\theta^\ast$, so that
 $su+f(\theta)=0$ with $f(\theta^\ast+e)=-\Ls e+Q(e)+U(e)+O(\|e\|^4)$, $Q$ as in \eqref{eq:quad} and
-$U_i(e)=-(1/6)\sum_jW^\ast_{ij}(e_j-e_i)^3$. Write $(\Delta x)_{ij}=x_j-x_i$.
+$U_i(e)=-(1/6)\sum_jW^\ast_{ij}(e_j-e_i)^3$.
 \begin{enumerate}[label=(\alph*),leftmargin=*]
 \item The Jacobian along the branch is $-[\Ls+sL_1+s^2L_2+O(s^3)]$ with $L_1=L(-B^\ast\circ\Delta d_1)=-DQ(d_1)$ and
 $L_2=L(-B^\ast\circ\Delta d_2-(1/2)W^\ast\circ(\Delta d_1)^2)$, where $d_1=(\Ls)^+u$ and $d_2=(\Ls)^+Q(d_1)$. If the
@@ -717,7 +721,7 @@ $\eta^2=\lambda/(3\ceff)$, and $b\eta=O(\sqrt\lambda)$. For a collinear pattern 
 odd. With uniform links and $v\in X$, $Q_i(v)=-(1/2)\sum_qa_{pq}s_{pq}\|v_{V_q}\|^2$ for $i\in V_p$, because the term
 quadratic in $v_i$ vanishes by Lemma~\ref{lem:split}(a) and the cross term $v_i\sum_jB^\ast_{ij}v_j$ vanishes since $v$ sums
 to zero on every cell; so $Q(v)\in\col(P)\perp v$ and $c_2=0$.
-\hfill$\blacksquare$
+\hspace*{\fill}$\blacksquare$
 
 The quadratic term built from $B^\ast$ tilts the reduced potential, so with nonuniform links a noncollinear branch folds
 on one side already at order $\lambda^2$. A collinear branch has no small-amplitude fold unless $c_3>0$, which we did not
@@ -803,7 +807,7 @@ A.M.\ acknowledges support from the Innovation in Science Pursuit for Inspired R
 Department of Science and Technology, Government of India.
 \end{acknowledgments}
 
-\medskip
+\bigskip
 A.M.\ conceived the study, led the formal analysis and methodology, supervised the project, and wrote the original draft
 and its revisions. A.K.T.\ led the investigation, software, validation, and visualization, and contributed to the
 conceptualization, formal analysis, methodology, and original draft.
@@ -832,11 +836,11 @@ test the eigenvalue computation rather than add independent evidence; exact thre
 sign of $\lambda_\perp$ or from \eqref{eq:exact}. Locked states with heterogeneous frequencies or damaged links were found
 by Newton's method with the pseudoinverse of the pattern Laplacian; branches were continued with a secant predictor and
 adaptive steps until the step fell below $10^{-4}$, and near the rescue threshold they were followed in
-$\eta=\langle v,\theta-\theta^\ast\rangle$ to pass turning points. Lorenz networks were integrated with the LSODA solver (Livermore solver for ordinary differential equations with
+$\eta=\langle v,\theta-\theta^\ast\rangle$ to pass turning points. Lorenz networks were integrated with the \textsc{lsoda} solver (Livermore solver for ordinary differential equations with
 automatic switching between stiff and nonstiff methods) and transverse
 Lyapunov exponents computed with renormalization every time unit. FSFNs were generated by edge replacement from a single
 edge; the generators reproduce the sizes ($2342$ nodes and $4096$ links at generation $4$) and the exact percolation
-thresholds of Ref.~\onlinecite{Meera2027} (notebook 13). Stuart-Landau quotient orbits were integrated for $400$ time units, then transverse Floquet
+thresholds of Ref.~\cite{Meera2027} (notebook 13). Stuart-Landau quotient orbits were integrated for $400$ time units, then transverse Floquet
 exponents computed over one period (tolerances $10^{-10}$). Random seeds (\texttt{numpy.random.default\_rng}) are 2026,
 2611, 3003, 404, 505, 606, 707, and 808 for experiments 01--08 (and 1 for the postfold runs of experiment 08), 909 and 0
 for experiment 09, 1010, 2000--2005, and 3000--3032 for experiments 10 and 11, 4242 for experiment 11, 1204, 1205, and

@@ -1,5 +1,5 @@
 """Checks of the statements added or corrected in the third revision of paper/manuscript.tex
-(Theorem 5 exact threshold, Corollaries 6 and 10, Proposition 11(c), Theorem 13 coefficients)."""
+(Theorem 1 exact threshold, Corollaries 1 and 4, Proposition 2(c), Theorem 2 coefficients)."""
 import os
 import sys
 
