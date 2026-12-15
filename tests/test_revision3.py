@@ -1,4 +1,4 @@
-"""Checks of the statements added or corrected in the third revision of paper/manuscript.tex
+"""Checks of the statements added or corrected in the third revision of the manuscript
 (Theorem 1 exact threshold, Corollaries 1 and 4, Proposition 2(c), Theorem 2 coefficients)."""
 import os
 import sys

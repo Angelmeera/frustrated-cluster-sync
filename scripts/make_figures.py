@@ -1,7 +1,7 @@
 """Draw the five figures of the manuscript from the results stored by notebooks 02, 03, 06, 10 and 11.
 
 The figures are drawn at close to their printed width (6.69 in; a Physical Review two-column figure is set at 7.0 in)
-so that every label is at least 8 pt, i.e. capitals at least 2 mm high. Run from the repository root or from paper/:  python paper/make_figures.py
+so that every label is at least 8 pt, i.e. capitals at least 2 mm high. Run from the repository root:  python scripts/make_figures.py
 """
 import os
 import sys

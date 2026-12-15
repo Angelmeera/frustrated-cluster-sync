@@ -1,7 +1,7 @@
 # Rescue of cluster synchronization in signed oscillator networks
 
-Code, notebooks and data for *Rescue of cluster synchronization in signed oscillator networks: exact thresholds and when
-repulsion is essential* (manuscript in `paper/`).
+Code, notebooks and data for *Rescue of cluster synchronization in signed oscillator networks: Exact thresholds and when
+repulsion is essential* (A. Meera and A. K. Tiwari).
 
 **Question.** When do networks with both attractive and repulsive links hold identical oscillators in stable,
 separate synchronized clusters at fixed phase offsets?
@@ -29,10 +29,10 @@ separate synchronized clusters at fixed phase offsets?
 | Folder | Contents |
 |---|---|
 | `src/signedsync.py` | Shared module: signed blocks, Laplacians, AEP check and spectrum split, pattern Laplacian and stability, π-gauge, transverse bracket, strict pattern test (`holds_pattern`, `settle_time`), fractal scale-free networks (Yakubo–Fujiki), percolation, Kuramoto simulator, first- and second-order locked-state response. |
-| `tests/` | `python -m pytest tests` (38 tests): the module, the statements of `paper/theory.tex` kept in the paper, and the results added in later revisions. |
+| `tests/` | `python -m pytest tests` (38 tests): the module, the statements of an earlier theory note that the paper keeps, and the results added in later revisions. |
 | `notebooks/` | One notebook per experiment, numbered 01–13. Run from inside `notebooks/`. |
 | `results/expNN/` | Data (`.npy`/`.npz`) and figures written by notebook NN. |
-| `paper/` | `manuscript.tex/.pdf` (the paper, REVTeX 4.2 in Physical Review E format), `alt_text.txt` (figure alt text), `make_figures.py` (draws the five paper figures from `results/`), `theory.tex/.pdf` (an earlier theory note with longer proofs; where it differs, the manuscript is authoritative). |
+| `scripts/make_figures.py` | Draws the five figures of the paper from the stored results: `python scripts/make_figures.py`. |
 
 ## Setup
 
