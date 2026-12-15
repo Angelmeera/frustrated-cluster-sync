@@ -1,4 +1,4 @@
-"""Fifth revision: Corollary 6(c), the role of repulsion in collinear patterns, and the three-cell splay."""
+"""Fifth revision: Corollary 1(c), the role of repulsion in collinear patterns, and the three-cell splay."""
 import os
 import sys
 

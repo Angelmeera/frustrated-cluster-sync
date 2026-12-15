@@ -4,3 +4,8 @@ __pycache__/
 *.aux
 *.log
 *.out
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*Notes.bib

@@ -527,7 +527,7 @@ def locked_state(A: np.ndarray, theta0: np.ndarray, domega=None, iters: int = 60
 
 
 # ---------------------------------------------------------------------------
-# Rescue threshold (Theorem 5) and fold normal form (Theorem 13)
+# Rescue threshold (Theorem 1) and fold normal form (Theorem 2)
 # ---------------------------------------------------------------------------
 
 def transverse_basis(partition, n: int) -> np.ndarray:
@@ -541,7 +541,7 @@ def transverse_basis(partition, n: int) -> np.ndarray:
 
 
 def rescue_analysis(A_in: np.ndarray, A_out: np.ndarray, partition, phases, tol: float = 1e-9) -> dict:
-    """Theorem 5 for A(w) = A_in + w A_out at the cluster pattern `phases`.
+    """Theorem 1 for A(w) = A_in + w A_out at the cluster pattern `phases`.
 
     H = L(A_in)|_X, M = L(A_out o cos Delta)|_X, K = ker M. If M is PSD, a rescue exists iff H is positive
     definite on K, and then the exact threshold is the generalized eigenvalue
@@ -583,7 +583,7 @@ def rescue_analysis(A_in: np.ndarray, A_out: np.ndarray, partition, phases, tol:
 
 
 def normal_form_coefficients(A: np.ndarray, theta: np.ndarray, u=None) -> dict:
-    """Coefficients of the reduced equation s (u.v - b a) = lambda a - c2 a^2 - c3eff a^3 (Theorem 13).
+    """Coefficients of the reduced equation s (u.v - b a) = lambda a - c2 a^2 - c3eff a^3 (Theorem 2).
 
     lambda, v: smallest nonzero eigenvalue of L* = L(A o cos Delta) and its unit eigenvector (assumed simple);
     c2 = <v, Q(v)> = (1/2) sum_{i<j} B*_ij (v_j - v_i)^3, c3 = (1/6) sum_{i<j} W*_ij (v_j - v_i)^4,
