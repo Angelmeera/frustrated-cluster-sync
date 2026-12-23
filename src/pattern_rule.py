@@ -1,10 +1,11 @@
 """Which phase patterns can a network with only attractive links hold?
 
 Identical Kuramoto oscillators, symmetric weights. Implements the rule of the paper (Theorem 1), its limiting angles,
-the signed construction of Proposition 1, and a numerical search that does not use the rule and serves as a check.
+the signed construction, the lower bounds on the repulsion or the frequency differences a forbidden pattern needs, and
+numerical searches that do not use the rule and serve as checks.
 """
 import numpy as np
-from scipy.optimize import brentq, linprog
+from scipy.optimize import brentq, linprog, minimize_scalar
 
 TAU = 2 * np.pi
 
@@ -51,6 +52,18 @@ def is_stable(A, phases, tol: float = 1e-9) -> bool:
     return bool(w[0] > -tol and w[1] > tol)
 
 
+def stability_margin(A, phases) -> float:
+    """lambda_2(L*): minimum of y^T L* y over unit vectors y orthogonal to 1 (negative if the pattern is unstable)."""
+    return algebraic_connectivity(A * np.cos(differences(phases)))
+
+
+def algebraic_connectivity(A) -> float:
+    """Smallest eigenvalue of the Laplacian of A on the vectors orthogonal to 1."""
+    n = len(A)
+    Q = np.linalg.qr(np.c_[np.ones(n), np.eye(n)[:, 1:]])[0][:, 1:]
+    return float(np.linalg.eigvalsh(Q.T @ laplacian(A) @ Q)[0])
+
+
 def ring_weights(phases, sign: float = 1.0) -> np.ndarray:
     """Ring through phases given in cyclic order, weights sign/sin(gap): always an equilibrium."""
     k = len(phases)
@@ -60,14 +73,27 @@ def ring_weights(phases, sign: float = 1.0) -> np.ndarray:
     return A
 
 
+def opposite(a, b, tol: float = 1e-9) -> bool:
+    return bool(abs(np.cos(b - a) + 1) < tol ** 2 / 2 + 1e-15)
+
+
+def signed_network_exists(phases) -> bool:
+    """True iff some network with links of either sign holds these k >= 2 distinct phases linearly stably."""
+    k = len(phases)
+    pairs = sum(opposite(phases[i], phases[j]) for i in range(k) for j in range(i + 1, k))
+    return pairs == 1 if k == 2 else not (k == 3 and pairs == 1 or k == 4 and pairs == 2)
+
+
 def signed_weights(phases) -> np.ndarray:
-    """Proposition 1: sum over triples of phases (no two equal or opposite) of triangles that hold their triple."""
+    """Sum over all triples of phases without an opposite pair of triangles that hold their triple."""
     k = len(phases)
     A = np.zeros((k, k))
     for i in range(k):
         for j in range(i + 1, k):
             for l in range(j + 1, k):
                 e = [(i, j), (j, l), (l, i)]
+                if any(opposite(phases[a], phases[b]) for a, b in e):
+                    continue
                 d = [phases[b] - phases[a] for a, b in e]
                 eps = np.sign(sum(1 / np.tan(x) for x in d))
                 for (a, b), x in zip(e, d):
@@ -76,19 +102,20 @@ def signed_weights(phases) -> np.ndarray:
     return A
 
 
-def best_attractive(phases, tol: float = 1e-8, itmax: int = 400, sign_only: bool = False):
-    """Largest second eigenvalue of L(A o cos) over all nonnegative weights of total 1 that make the phases an
-    equilibrium. Cutting-plane linear programs; independent of the rule. Returns (attained value, upper bound);
-    both are -inf if no nonnegative weights give an equilibrium. sign_only stops once the sign is certain."""
+def best_attractive(phases, tol: float = 1e-8, itmax: int = 400, sign_only: bool = False, G=np.sin, dG=np.cos):
+    """Largest stability margin (minimum of y^T L* y over unit y orthogonal to 1) over all nonnegative weights of total 1
+    that make the phases an equilibrium. Cutting-plane linear programs; independent of the rule. Returns (attained value,
+    upper bound); both are -inf if no nonnegative weights give an equilibrium. sign_only stops once the sign is certain.
+    G, dG: odd coupling function and its derivative."""
     ph = np.asarray(phases, float)
     k = len(ph)
     I, J = np.triu_indices(k, 1)
     m = len(I)
     d = ph[J] - ph[I]
-    c = np.cos(d)
+    c = dG(d)
     eq = np.zeros((k, m))
-    eq[I, np.arange(m)] = np.sin(d)
-    eq[J, np.arange(m)] = -np.sin(d)
+    eq[I, np.arange(m)] = G(d)
+    eq[J, np.arange(m)] = -G(d)
     Q = np.linalg.qr(np.c_[np.ones(k), np.eye(k)[:, 1:]])[0][:, 1:]
     cuts = list(Q.T)
     best, ub = -np.inf, np.inf
@@ -109,6 +136,229 @@ def best_attractive(phases, tol: float = 1e-8, itmax: int = 400, sign_only: bool
             break
         cuts += [Q @ U[:, i] for i in range(min(2, k - 1))]
     return best, ub
+
+
+def running_sum(phases):
+    """Cut the circle in the widest gap. Returns (x, h, S, tau): for every oscillator its phase x counted from the cut and
+    the running sum h of the tangents of the gaps below it, the total S of these tangents, and tau = |tan| of the widest
+    gap (0 if it is pi or larger). Phases may repeat; all gaps but the widest must be below pi/2."""
+    ph = np.mod(phases, TAU)
+    order = np.argsort(ph)
+    g = gaps(ph)
+    m = int(g.argmax())
+    order, small = np.roll(order, -m - 1), np.roll(g, -m - 1)[:-1]
+    if len(small) and small.max() >= np.pi / 2:
+        raise ValueError("two gaps of pi/2 or more")
+    x, h = np.zeros(len(ph)), np.zeros(len(ph))
+    x[order], h[order] = np.r_[0, np.cumsum(small)], np.r_[0, np.cumsum(np.tan(small))]
+    return x, h, h.max(), (-np.tan(g[m]) if g[m] < np.pi else 0.0)
+
+
+def _pair_terms(x, y, a):
+    """(q, X^2) of Theorem 3 for all pairs of oscillators with different y."""
+    I, J = np.triu_indices(len(x), 1)
+    X, d = y[J] - y[I], x[J] - x[I]
+    keep = np.abs(X) > 1e-12
+    X, d = X[keep], d[keep]
+    return X * (a * np.sin(d) - X * np.cos(d)), X ** 2
+
+
+def _maximize(f, lo, hi):
+    """Maximum of a quasiconcave function on (lo, hi), hi possibly infinite."""
+    if not np.isfinite(hi):
+        hi = lo + 1
+        while f(2 * hi) > f(hi) * (1 + 1e-9) and hi < 1e6:
+            hi *= 2
+        hi *= 2
+    r = minimize_scalar(lambda t: -f(t), bounds=(lo, hi), method="bounded", options=dict(xatol=1e-10 * hi))
+    return -r.fun
+
+
+def repulsion_needed(phases) -> float:
+    """Theorem 3(a): the constant kappa |y|^2 / M, for the best a. A signed network that holds this forbidden pattern at
+    equal frequencies has repulsive links between different phases of total strength at least this constant times the
+    algebraic connectivity of its attractive links. One entry of phases per oscillator."""
+    ph = np.sort(np.mod(phases, TAU))
+    n, g = len(ph), gaps(phases)
+    if np.sort(g)[-2] >= np.pi / 2 - 1e-9:
+        best, wide = 0.0, np.flatnonzero(g > np.pi / 2 + 1e-9)  # no bound if the second-largest gap is exactly pi/2
+        for i in wide:
+            for j in wide[wide > i]:
+                y = (np.arange(n) > i) & (np.arange(n) <= j)
+                q, X2 = _pair_terms(ph, y.astype(float), 0.0)
+                best = max(best, q.min() / q.max() * y.sum() * (n - y.sum()) / n)
+        return float(best)
+    x, h, S, tau = running_sum(ph)
+    if S <= tau or g.max() <= np.pi / 2:
+        return 0.0
+
+    def bound(a):
+        q, X2 = _pair_terms(x, h, a)
+        return (q / X2).min() / q.max()
+    return float(_maximize(bound, 1.0, S / tau if tau > 0 else np.inf) * np.sum((h - h.mean()) ** 2))
+
+
+def frequencies_needed(phases) -> float:
+    """Theorem 3(b): the constant kappa |h|^2 / a, for the best a. With attractive links only and coupling strength 1, a
+    pattern that violates the rule needs sum_i omega_i h_i of at least this constant times the algebraic connectivity."""
+    x, h, S, tau = running_sum(phases)
+    if S <= tau:
+        return 0.0
+
+    def bound(a):
+        q, X2 = _pair_terms(x, h, a)
+        return (q / X2).min() / a
+    return float(_maximize(bound, 1.0, S / tau if tau > 0 else np.inf) * np.sum((h - h.mean()) ** 2))
+
+
+def least_cost(phases, cost: str = "repulsion", tol: float = 1e-6, itmax: int = 300) -> float:
+    """Smallest total repulsion (cost='repulsion', equal frequencies) or smallest sum omega_i h_i (cost='frequency',
+    attractive links only) over all networks that hold the phases at least marginally and whose attractive links have
+    algebraic connectivity at least 1. Cutting-plane linear programs, one oscillator per phase; a lower bound that
+    converges to the optimum."""
+    ph = np.asarray(phases, float)
+    k = len(ph)
+    I, J = np.triu_indices(k, 1)
+    m = len(I)
+    d = ph[J] - ph[I]
+    c, s = np.cos(d), np.sin(d)
+    Q = np.linalg.qr(np.c_[np.ones(k), np.eye(k)[:, 1:]])[0][:, 1:]
+    eq = np.zeros((k, m))
+    eq[I, np.arange(m)], eq[J, np.arange(m)] = s, -s
+    if cost == "repulsion":
+        obj, kw = np.r_[np.zeros(m), np.ones(m)], dict(A_eq=np.c_[eq, -eq], b_eq=np.zeros(k))
+        bounds = [(0, None)] * (2 * m)
+    else:
+        h = running_sum(ph)[1]
+        obj, kw = np.r_[s * (h[J] - h[I]), np.zeros(m)], {}
+        bounds = [(0, None)] * m + [(0, 0)] * m
+    hold, conn = list(Q.T), list(Q.T)
+    if cost != "repulsion":
+        hold.append(h)  # keeps the first programs bounded
+    for _ in range(itmax):
+        F = np.array([(v[J] - v[I]) ** 2 * c for v in hold])
+        G = np.array([(v[J] - v[I]) ** 2 for v in conn])
+        r = linprog(obj, A_ub=-np.vstack([np.c_[F, -F], np.c_[G, 0 * G]]),
+                    b_ub=np.r_[np.zeros(len(F)), -np.ones(len(G))], bounds=bounds, method="highs", **kw)
+        if r.status != 0:
+            return np.inf
+        W, P = np.zeros((k, k)), np.zeros((k, k))
+        W[I, J], P[I, J] = (r.x[:m] - r.x[m:]) * c, r.x[:m]
+        w, U = np.linalg.eigh(Q.T @ laplacian(W + W.T) @ Q)
+        p, V = np.linalg.eigh(Q.T @ laplacian(P + P.T) @ Q)
+        if w[0] > -tol and p[0] > 1 - tol:
+            break
+        hold.append(Q @ U[:, 0])
+        conn.append(Q @ V[:, 0])
+    return float(r.fun)
+
+
+def cluster_network(phases, own, w: float) -> np.ndarray:
+    """Clusters with own weight matrices own[p] (links of either sign), in cyclic order of their phases; oscillators of
+    neighbouring clusters joined by attractive links of weight w / (n_p n_{p+1} sin g_p)."""
+    k, size = len(phases), [len(c) for c in own]
+    start = np.r_[0, np.cumsum(size)]
+    A = np.zeros((start[-1],) * 2)
+    for p, g in enumerate(gaps(phases)):
+        a, b = slice(start[p], start[p + 1]), slice(start[(p + 1) % k], start[(p + 1) % k + 1])
+        A[a, a] = own[p]
+        A[a, b] = w / (size[p] * size[(p + 1) % k] * np.sin(g))
+        A[b, a] = A[a, b].T
+    return A
+
+
+def cluster_threshold(phases, own) -> float:
+    """Corollary 1: cluster_network holds an allowed pattern iff w exceeds this value (phases in cyclic order)."""
+    c = 1 / np.tan(gaps(phases))
+    return max(max(0.0, -algebraic_connectivity(M)) * len(M) / (c[p - 1] + c[p]) if len(M) > 1 else 0.0
+               for p, M in enumerate(own))
+
+
+def general_rule(phases, G, dG, c: float) -> bool:
+    """Theorem 4: the rule for an odd coupling function G with derivative dG, G > 0 on (0, pi) and dG changing sign at c;
+    valid if T = G/dG satisfies the conditions of the theorem."""
+    g = np.sort(gaps(phases))
+    if g[-1] < c:
+        return True
+    if g[-1] >= np.pi or g[-2] >= c:
+        return False
+    return bool(np.sum(G(g[:-1]) / dG(g[:-1])) < -G(g[-1]) / dG(g[-1]))
+
+
+def directed_example():
+    """Directed attractive links (A[i, j]: from j to i) that hold phases 0, 80, 160, 240 degrees linearly stably, which no
+    symmetric attractive network can do. Returns (A, phases)."""
+    s = np.sin(np.radians([0, 80, 120, 160]))
+    A = np.zeros((4, 4))
+    A[0, 2], A[0, 3] = 0.003, 0.003 * s[3] / s[2]
+    A[1, 0], A[1, 2], A[1, 3] = 0.922 + 0.225 * s[3] / s[1], 0.922, 0.225
+    A[2, 1] = A[2, 3] = 0.136
+    return A, np.radians([0, 80, 160, 240])
+
+
+def _locked(A, x):
+    """Newton's method for a locked state near x. Returns (phases, stability margin) or None."""
+    for _ in range(12):
+        D = differences(x)
+        r = (A * np.sin(D)).sum(1)
+        if np.abs(r).max() < 1e-13:
+            break
+        step = np.linalg.lstsq(laplacian(A * np.cos(D)), r, rcond=1e-12)[0]
+        if np.abs(step).max() > 0.3:
+            return None
+        x = x + step
+    D = differences(x)
+    lam = stability_margin(A, x)
+    return (x, lam) if np.abs((A * np.sin(D)).sum(1)).max() < 1e-11 and lam > 1e-9 else None
+
+
+def pushed_states(seed: int, trials: int) -> np.ndarray:
+    """Stable states of attractive networks with extra links, pushed to the edge of stability: all links across the
+    widest gap are weakened step by step until any further step destroys the state. One row per network: number of
+    distinct phases, largest gap, ratio of the sum of the other tangents to |tan| of the largest gap (nan if the gap is
+    below 90 deg), rule holds, links beyond a ring, links longer than 90 deg, oscillators."""
+    rng = np.random.default_rng(seed)
+    out = []
+    while len(out) < trials:
+        k = int(rng.integers(5, 13))
+        per = rng.integers(1, 3, size=k) if rng.random() < 0.6 else np.ones(k, int)
+        site = np.repeat(np.arange(k), per)
+        n = len(site)
+        x = (np.arange(k) * TAU / k + 0.05 * rng.normal(size=k))[site]
+        dist = np.abs((site[None] - site[:, None] + k // 2) % k - k // 2)
+        p = np.where(dist <= 1, 1.0, np.where(dist == 2, rng.choice([0.3, 0.8]), rng.choice([0, 0.05, 0.2])))
+        A = np.triu(np.exp(rng.choice([0.2, 0.7, 1.2]) * rng.normal(size=(n, n))) * (rng.random((n, n)) < p), 1)
+        A = A + A.T
+        extra = int(((A > 0) & (dist > 1)).sum() / 2)
+        if not extra:
+            continue
+        for _ in range(3000):
+            z = np.exp(1j * x)
+            x = x + 0.5 / A.sum(1).max() * np.imag(np.conj(z) * (A @ z))
+        state = _locked(A, x)
+        if state is None or abs(np.exp(1j * state[0]).mean()) > 1 - 1e-9:
+            continue
+        x = state[0]
+        for _ in range(3):
+            s = np.sort(np.mod(x, TAU))
+            g = gaps(x)
+            rel = np.mod(x - s[g.argmax()] - g.max() / 2, TAU)
+            across = np.abs(rel[None] - rel[:, None]) > np.pi  # links whose shorter arc contains the widest gap
+            f = 0.93
+            while 1 - f > 1e-7:
+                B = np.where(across, A * f, A)
+                state = _locked(B, x)
+                if state is None:
+                    f = 1 - (1 - f) / 4
+                else:
+                    A, x = B, state[0]
+        g = np.sort(gaps(x))
+        g = g[g > 1e-6]
+        ratio = np.tan(g[:-1]).sum() / -np.tan(g[-1]) if g[-1] > np.pi / 2 > g[-2] else np.nan
+        ok = g[-1] < np.pi / 2 or (g[-1] < np.pi and ratio < 1)
+        long = int(((np.cos(differences(x)) < 0) & (A > 0)).sum() / 2)
+        out.append((len(g), g[-1], ratio, ok, extra, long, n))
+    return np.array(out, float)
 
 
 def random_stable_states(seed: int, trials: int) -> np.ndarray:
