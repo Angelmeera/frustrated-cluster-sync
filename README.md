@@ -1,15 +1,20 @@
-# Rescue of cluster synchronization in signed oscillator networks
+# Which phase patterns need repulsion?
 
-Code, notebooks and data for *Rescue of cluster synchronization in signed oscillator networks: Exact thresholds and when
-repulsion is essential* (A. Meera and A. K. Tiwari).
+Code, notebooks and data for *Which phase patterns need repulsion? An exact rule for networks of coupled oscillators*
+(A. Meera and A. K. Tiwari).
 
-**Question.** When do networks with both attractive and repulsive links hold identical oscillators in stable,
-separate synchronized clusters at fixed phase offsets?
+**Question.** Which phase-locked patterns of identical oscillators can attractive links alone hold, which need repulsive
+links, and how much repulsion is enough?
 
 **Main points.**
+* **The rule** (Theorem 1). Mark the distinct phases of a pattern on the circle and measure the gaps between neighbours.
+  Some network with only attractive links holds the pattern linearly stably iff all gaps are below 90°, or exactly one gap
+  is at least 90° (and below 180°) and its tangent exceeds in magnitude the sum of the tangents of the others. So patterns
+  with at most four distinct phases, and patterns with a gap of 102.55° or more, always need repulsion. For cycle networks
+  the condition is due to Menara et al. 2022.
 * At a cluster pattern θ* the Jacobian is the signed Laplacian of `W* = A ∘ cos Δ` (Menara et al. 2022 for the general
   sign rule). With an almost equitable partition (AEP) it splits into quotient and transverse parts.
-* **Rescue theorem** (Finsler's lemma on the AEP transverse space). Write the network as `A_in + w A_out`. If the links
+* **Rescue theorem** (Theorem 2; Finsler's lemma on the AEP transverse space). Write the network as `A_in + w A_out`. If the links
   between clusters are positive semidefinite in `W*` on the transverse space, a rescue exists iff the intra-cluster part
   is positive definite on `ker M`; the exact threshold is a generalized eigenvalue of a Schur complement, with simple
   two-sided bounds. Uniform links, rings, splays, perfect matchings and the triangular J1–J2 120° state (rescue for
@@ -28,11 +33,12 @@ separate synchronized clusters at fixed phase offsets?
 
 | Folder | Contents |
 |---|---|
+| `src/pattern_rule.py` | The rule, its limiting angles, the signed construction, a search over all attractive weights that does not use the rule, and random attractive networks. |
 | `src/signedsync.py` | Shared module: signed blocks, Laplacians, AEP check and spectrum split, pattern Laplacian and stability, π-gauge, transverse bracket, strict pattern test (`holds_pattern`, `settle_time`), fractal scale-free networks (Yakubo–Fujiki), percolation, Kuramoto simulator, first- and second-order locked-state response. |
-| `tests/` | `python -m pytest tests` (38 tests): the module, the statements of an earlier theory note that the paper keeps, and the results added in later revisions. |
-| `notebooks/` | One notebook per experiment, numbered 01–13. Run from inside `notebooks/`. |
+| `tests/` | `python -m pytest tests` (52 tests): the modules, the statements of an earlier theory note that the paper keeps, and the results added in later revisions. |
+| `notebooks/` | One notebook per experiment, numbered 01–14. Run from inside `notebooks/`. |
 | `results/expNN/` | Data (`.npy`/`.npz`) and figures written by notebook NN. |
-| `scripts/make_figures.py` | Draws the five figures of the paper from the stored results: `python scripts/make_figures.py`. |
+| `scripts/make_figures.py` | Draws the six figures of the paper from the stored results: `python scripts/make_figures.py`. |
 
 ## Setup
 
@@ -42,7 +48,7 @@ python -m pytest tests
 cd notebooks && jupyter notebook
 ```
 
-Random seeds are fixed in each notebook (2026, 2611, 3003, 404, 505, 606, 707, 808, 909 for experiments 01–09; 1010, 2000–2005 and 3000+ for 10; 4242 for 11; 1204, 1205, 1212 and replays of the earlier streams for 12; 1313–1315 and a replay of 909 for 13).
+Random seeds are fixed in each notebook (2026, 2611, 3003, 404, 505, 606, 707, 808, 909 for experiments 01–09; 1010, 2000–2005 and 3000+ for 10; 4242 for 11; 1204, 1205, 1212 and replays of the earlier streams for 12; 1313–1315 and a replay of 909 for 13; 1414, 1415, 1420–1427, 1430, 1440, 1450 for 14).
 A run counts as holding the pattern only if every node ends within 1e-3 rad of its cluster mean and the offsets match
 (within 0.05 rad), after a settling time of 8 e-folds of the slowest mode (200–3000 time units).
 
@@ -68,6 +74,11 @@ A run counts as holding the pattern only if every node ends within 1e-3 rad of i
 | 11 | `11_fold_normal_form.ipynb` | Fold asymmetry theorem. (A) J1–J2: 120° state is the classical ground state only for J2/J1 < 1/8 (Luttinger–Tisza), transversely stable for J2/J1 < 1/6 (stiffness 3J1/2 − 9J2). (B) At finite margin, the second-order Jacobian L0 + sL1 + s²L2 predicts the ± fold gap of exp 10 D with correlation 0.96 and the side that folds first in 94% of 120 directions. (C) Near the rescue threshold, non-collinear splays fold on one side at λ²/(4|c2 u·v|) (exact/predicted 0.97–1.14 at λ = 0.001; 1.000–1.034 with the corrected formula of exp 12), the other side 23× to 3.6×10⁵ later; collinear pairs fold symmetrically, independent of λ. |
 | 12 | `12_third_revision_checks.ipynb` | Checks for the third revision. (A) Exact w* (Schur complement, generalized eigenvalue) equals bisection to 4e-13 on the 270 networks of exp 10 A with w* > 0; 79 have w* = 0. (B) Collinear (0,0,π) pattern rescued on an unbalanced cell graph when one link violates the sign condition (w* = 0.05, sims 3/3 at 1.5w*, 0/3 at 0.5w*). (C) Corollary 4 needs the sign condition (λ⊥ = −0.303w with G* connected); a defect at offset 0 does not displace a non-collinear pattern. (D) No perfect matching of the Fig. 2 block rescues (720/720). (E) dim K of the plotted fragmentation networks. (F) First-order operators: Newton step L(A∘cosΔ)⁺r (0.39%) vs d1 = (L*0)⁺r (0.56%); FSFN at 5–60% removal. (G) Fold normal form with c3,eff and b: uniform links give c2 = 0 and symmetric λ^{3/2} folds; corrected fold formula 1.000–1.034. (H) Folds per signed direction, relocking target. (I) Lorenz clusters synchronized by oscillation death, 16/16. |
 | 13 | `13_submission_checks.ipynb` | Prints the remaining quoted numbers (272 grid points per twist, t_c = √5 − 3, 19 distinct ring spectra, sparse splay zeros, FSFN sizes and thresholds, FSFN 5% damage spreads, Stuart–Landau absolute couplings 0.694 and 0.608) and checks Corollary 3(a) at cos = 0, s_p > 0 under a stable quotient (3834/3834), and the gcd connectivity rule for cyclic-shift links (disconnected in 15.6% of r = 4 and 71.3% of r = 2 draws). |
+| 14 | `14_which_patterns_need_repulsion.ipynb` | The rule. (B) Agrees with a search over all attractive weights for 600/600 random patterns; the best attainable λ₂ changes sign where the two sides of the rule are equal (160 patterns). (C) 3288 stable unsynchronized states of random attractive networks: no violation, widest gap 101.64°, never fewer than five phases. (D) Signed construction stable 1000/1000; no attractive network holds two gaps ≥ 90°. (E) Natural frequencies that replace repulsion respect the lower bound (3000 patterns). (F) Simulated clusters on both sides of the limit. (G) Limits for sin x + b sin 2x. |
+
+Numbers of theorems and figures in `src/signedsync.py`, the older tests and notebooks 01–13 follow release v1.0. In the
+current paper v1.0 Theorems 1, 2 are Theorems 2, 3; Corollaries 1–4 are 3–6; Propositions 1, 2, 3 are 6, 4, 5; Figures 1–5
+are 2, B.4, B.5, 3, C.6.
 
 ## License
 

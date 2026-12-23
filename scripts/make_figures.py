@@ -1,4 +1,4 @@
-"""Draw the five figures of the manuscript from the results stored by notebooks 02, 03, 06, 10 and 11.
+"""Draw the figures of the manuscript from the results stored by notebooks 02, 03, 06, 10, 11 and 14.
 
 The figures are drawn at close to their printed width (6.69 in; a Physical Review two-column figure is set at 7.0 in)
 so that every label is at least 8 pt, i.e. capitals at least 2 mm high. Run from the repository root:  python scripts/make_figures.py
@@ -104,7 +104,7 @@ def fig_rev():
     ax[0].loglog(R[:, 8], R[:, 6], "s", ms=4, mew=0.8, mfc="none", color="k", label="Upper (Schur)")
     lim = [max(1e-3, np.nanmin(R[:, 6:9])), np.nanmax(R[:, 6:9])]
     ax[0].plot(lim, lim, "k:", lw=1)
-    ax[0].set(xlabel="Bound", ylabel="Exact $w^\\ast$", title=f"(a) Theorem 1, {len(R)} networks")
+    ax[0].set(xlabel="Bound", ylabel="Exact $w^\\ast$", title=f"(a) Threshold, {len(R)} networks")
     ax[0].set_ylim(top=1e5)  # headroom so the legend does not cover data
     ax[0].legend(loc="upper left")
     names = ["Splay, $r=4$", "Antiphase, $r=4$", "Antiphase, $r=2$"]
@@ -189,7 +189,61 @@ def fig_fold():
 
 
 FILES = ["exp02/fig04_ring6_rescue.png", "exp06/fig09_nonuniform.png", "exp10/fig13_revision_checks.png",
-         "exp03/fig06_noise_spread.png", "exp11/fig14_fold_normal_form.png"]
+         "exp03/fig06_noise_spread.png", "exp11/fig14_fold_normal_form.png", "exp14/fig15_pattern_rule.png"]
+
+
+def fig_rule(path=None):
+    """Which patterns attraction can hold: examples, stable states of random attractive networks, best stability."""
+    import pattern_rule as pr
+    states = np.load(os.path.join(RES, "exp14", "random_states.npy"))
+    best = np.load(os.path.join(RES, "exp14", "best_lambda.npy"))
+    fig = plt.figure(figsize=(WIDTH, 2.75))
+    gs = fig.add_gridspec(1, 3, width_ratios=[1.0, 1.15, 1.15], wspace=0.42, left=0.02, right=0.985, bottom=0.18, top=0.89)
+    inner = gs[0].subgridspec(2, 2, wspace=0.08, hspace=0.42)
+    wide = 95 * np.pi / 180
+    examples = [("3 at 120°", np.arange(3) * 2 * np.pi / 3), ("5 at 72°", np.arange(5) * 2 * np.pi / 5),
+                ("5, gap 95°", np.arange(5) * (2 * np.pi - wide) / 4),
+                ("5, gap 110°", np.arange(5) * (2 * np.pi - 110 * np.pi / 180) / 4)]
+    for i, (name, ph) in enumerate(examples):
+        ax = fig.add_subplot(inner[i // 2, i % 2])
+        ok = pr.attraction_suffices(ph)
+        ph = ph - ph[-1] / 2 + 1.5 * np.pi  # widest gap at the top
+        t = np.linspace(0, 2 * np.pi, 200)
+        ax.plot(np.cos(t), np.sin(t), color="0.75", lw=1)
+        ax.plot(np.cos(ph), np.sin(ph), "o" if ok else "^", color=BLUE if ok else RED, ms=6)
+        ax.set_title(name, fontsize=8.5, pad=2)
+        ax.set_xlim(-1.25, 1.25)
+        ax.set_ylim(-1.25, 1.25)
+        ax.set_aspect("equal")
+        ax.axis("off")
+    fig.text(0.02, 0.955, "(a) Patterns", fontsize=9)
+    fig.text(0.02, 0.085, "●", color=BLUE, fontsize=8, family="DejaVu Sans", va="center")
+    fig.text(0.05, 0.085, "attraction suffices", fontsize=8.5, va="center")
+    fig.text(0.02, 0.025, "▲", color=RED, fontsize=8, family="DejaVu Sans", va="center")
+    fig.text(0.05, 0.025, "repulsion needed", fontsize=8.5, va="center")
+
+    ax = fig.add_subplot(gs[1])
+    k = states[:, 0] + np.random.default_rng(0).uniform(-0.28, 0.28, len(states))
+    ax.plot(k, np.degrees(states[:, 1]), ".", color=BLUE, ms=2, alpha=0.45, rasterized=True)
+    ks = np.arange(5, 16)
+    ax.step(np.r_[4.5, ks + 0.5], np.degrees([pr.largest_gap_limit(5)] + [pr.largest_gap_limit(j) for j in ks]),
+            where="pre", color=RED, lw=1.5)
+    ax.axhline(np.degrees(pr.largest_gap_limit()), color="k", lw=0.8, ls="--")
+    ax.text(15.4, 104.3, "102.55°", ha="right", fontsize=8.5)
+    ax.set(xlim=(4.4, 15.6), ylim=(20, 112), xlabel="Number of distinct phases $k$", ylabel="Largest gap (deg)",
+           title="(b) Stable states found")
+    ax.set_xticks([5, 7, 9, 11, 13, 15])
+
+    ax = fig.add_subplot(gs[2])
+    ok = best[:, 2] < 1
+    ax.axhline(0, color="0.6", lw=0.8)
+    ax.axvline(1, color="k", lw=0.8, ls="--")
+    ax.plot(best[ok, 2], 100 * best[ok, 3], "o", color=BLUE, ms=3)
+    ax.plot(best[~ok, 2], 100 * best[~ok, 3], "^", color=RED, ms=3)
+    ax.set(xlabel=r"$\Sigma\,\tan g_i\;/\;|\tan g_{\max}|$", ylabel=r"Best attainable $\lambda_2$ ($\times10^{-2}$)",
+           title="(c) Best attractive network")
+    fig.savefig(path or os.path.join(RES, "exp14", "fig15_pattern_rule.png"))
+    plt.close(fig)
 
 
 def to_rgb():
@@ -201,7 +255,7 @@ def to_rgb():
 
 
 if __name__ == "__main__":
-    for f in (fig_ring, fig_nonuniform, fig_rev, fig_spread, fig_fold):
+    for f in (fig_ring, fig_nonuniform, fig_rev, fig_spread, fig_fold, fig_rule):
         f()
         print("drew", f.__name__)
     to_rgb()
