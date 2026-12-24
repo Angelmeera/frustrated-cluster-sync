@@ -213,8 +213,9 @@ def fig_rule():
     gs = fig.add_gridspec(1, 3, width_ratios=[1.0, 1.15, 1.15], wspace=0.42, left=0.0, right=0.985, bottom=0.18, top=0.89)
 
     ax = fig.add_subplot(gs[0])
-    wide = 100 * deg
-    small = np.array([70, 58, 74, 58]) * deg  # sum 260
+    wide = 94 * deg
+    small = np.array([70, 64, 68, 64]) * deg  # sum 266; the ring 1/sin(gap) holds this pattern
+    assert pr.attraction_suffices(np.r_[0, np.cumsum(small)])
     ph = np.r_[0, np.cumsum(small)] + np.pi / 2 + wide / 2
     xy = np.c_[np.cos(ph), np.sin(ph)]
     ax.add_patch(plt.Circle((0, 0), 1, fill=False, color="0.8", lw=0.8))
@@ -265,33 +266,11 @@ def fig_rule():
 
 
 def fig_price():
-    """Least repulsion and least frequency cost of forbidden patterns with the bounds, and fate beyond the limit."""
+    """Fate of rings built to hold a target pattern beyond the limit."""
     import pattern_rule as pr
-    price, beyond = (np.load(os.path.join(RES, "exp15", f + ".npy")) for f in ("price", "beyond"))
-    colors, marks = {3: "#6a4ce2", 5: "#d9601f", 8: "#009b7d"}, {3: "s", 5: "o", 8: "^"}
-    fig, axes = plt.subplots(1, 3, figsize=(WIDTH, 2.55))
-    for ax, col, ymax, name in ((axes[0], 2, 2.25, "Least total repulsion $R$"), (axes[1], 4, 9.0, r"Least $\Sigma_i\,\delta\omega_i y_i\,/\,\sigma$")):
-        for k in (3, 5, 8):
-            p = price[price[:, 0] == k]
-            G = np.concatenate([np.linspace(a, b, 60, endpoint=False) for a, b in ((92, 179.99), (180.01, 300))])
-            bound = pr.repulsion_needed if col == 2 else pr.frequencies_needed
-            b = np.full(len(G), np.nan)
-            for i, x in enumerate(G):
-                ph = np.arange(k) * (360 - x) * np.pi / 180 / (k - 1)
-                if not pr.attraction_suffices(ph) and (col == 2 or np.sort(pr.gaps(ph))[-2] < np.pi / 2):
-                    b[i] = bound(ph)
-            if k == 3 and col == 2:
-                b[np.flatnonzero(G > 180)[0] - 1] = np.nan
-            ax.plot(G, b, color=colors[k], lw=1.3)
-            keep = np.arange(len(p)) % (3 if k > 3 else 1) == 0
-            y = p[keep, col]
-            ax.plot(p[keep, 1][y < ymax], y[y < ymax], marks[k], color=colors[k], ms=3.2, mfc="white" if k == 3 else colors[k],
-                    label=f"$k={k}$")
-        ax.set(xlim=(88, 304), ylim=(0, ymax), xlabel="Widest gap (deg)")
-        ax.set_xticks([90, 180, 270])
-        ax.set_title(("(a) " if col == 2 else "(b) ") + name)
-    axes[0].legend(frameon=False, loc="upper right", ncol=3, handletextpad=0.0, columnspacing=0.6, borderaxespad=0.1)
-    ax = axes[2]
+    beyond = np.load(os.path.join(RES, "exp15", "beyond.npy"))
+    colors, marks = {5: "#d9601f", 8: "#009b7d"}, {5: "o", 8: "^"}
+    fig, ax = plt.subplots(figsize=(WIDTH * 0.52, 2.55))
     for k in (5, 8):
         b = beyond[beyond[:, 0] == k]
         lim = np.degrees(pr.largest_gap_limit(k))
@@ -300,8 +279,8 @@ def fig_price():
         ax.plot([lim, lim], [60, lim], color=colors[k], lw=0.8, ls="--")
         ax.plot(b[:, 1], b[:, 3:5].mean(1), marks[k], color=colors[k], ms=3.5, label=f"$k={k}$")
     ax.legend(frameon=False, loc="upper right", handletextpad=0.0, borderaxespad=0.1)
-    ax.set(xlabel="Widest gap of the target (deg)", title="(c) Final widest gap (deg)", ylim=(74, 104), xlim=(88, 123))
-    fig.tight_layout(w_pad=1.4)
+    ax.set(xlabel="Widest gap of the target (deg)", ylabel="Final widest gap (deg)", ylim=(74, 104), xlim=(88, 123))
+    fig.tight_layout()
     save(fig, "fig3_price")
 
 

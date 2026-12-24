@@ -3,6 +3,7 @@ import sys
 
 import numpy as np
 import pytest
+from scipy.optimize import linprog
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 import pattern_rule as pr  # noqa: E402
@@ -198,3 +199,72 @@ def test_rule_for_two_harmonics(b):
 def test_pushed_states_obey_the_rule():
     r = pr.pushed_states(1, 4)
     assert np.all(r[:, 3] == 1) and np.all(r[:, 4] > 0)
+
+
+def test_equal_gaps_of_90_degrees_after_rounding():
+    for g, ok in (([90, 60, 90, 60, 60], False), ([90, 90, 90, 90], False), ([90, 67.5, 67.5, 67.5, 67.5], True)):
+        for turn in range(5):
+            ph = np.deg2rad(np.r_[0, np.cumsum(np.roll(g, turn))[:-1]] + 0.1 * turn)
+            assert pr.attraction_suffices(ph) is ok
+
+
+def test_ring_form_bounds_the_form_of_every_attractive_network():
+    rng = np.random.default_rng(9)
+    done = 0
+    while done < 30:
+        ph = np.r_[0, np.cumsum(rng.dirichlet(np.full(int(rng.integers(4, 8)), 5.0)))[:-1]] * 2 * np.pi
+        if pr.gaps(ph).max() > 3:
+            continue
+        done += 1
+        i, j = np.triu_indices(len(ph), 1)
+        d = ph[j] - ph[i]
+        E = np.zeros((len(ph), len(i)))
+        E[i, np.arange(len(i))], E[j, np.arange(len(i))] = np.sin(d), -np.sin(d)
+        a = linprog(rng.normal(size=len(i)), A_eq=np.vstack([E, np.ones(len(i))]), b_eq=np.r_[np.zeros(len(ph)), 1]).x
+        A = np.zeros((len(ph),) * 2)
+        A[i, j] = A[j, i] = a
+        force = np.sum(a * abs(np.sin(d)) * np.minimum(d, 2 * np.pi - d)) / (2 * np.pi)  # the same for every gap
+        form = pr.laplacian((force * pr.ring_weights(ph) - A) * np.cos(pr.differences(ph)))
+        assert np.linalg.eigvalsh(form)[0] > -1e-9
+
+
+@pytest.mark.parametrize("m, margin, connectivity", [(2, 0.3, 0.0), (3, 1.3, 0.7), (5, 0.01, 2.0)])
+def test_cheapest_network_of_three_clusters(m, margin, connectivity):
+    A, ph = pr.cheapest_splay(m, margin, connectivity)
+    assert np.abs((A * np.sin(pr.differences(ph))).sum(1)).max() < 1e-9
+    assert np.isclose(pr.stability_margin(A, ph), margin)
+    assert np.isclose(pr.algebraic_connectivity(np.clip(A, 0, None)), connectivity)
+    R = -A[A < 0].sum() / 2
+    assert np.isclose(R, m * (2 * margin + connectivity))
+    y = np.repeat([0.0, 0.0, 1.0], m)
+    assert pr.price_bound(ph, y, 0, margin, connectivity) <= R * (1 + 1e-9)
+
+
+def test_best_bound_stays_below_the_least_repulsion():
+    rng = np.random.default_rng(10)
+    done = 0
+    while done < 8:
+        ph = np.sort(rng.uniform(0, 2 * np.pi, int(rng.integers(3, 7))))
+        if pr.attraction_suffices(ph) or pr.gaps(ph).min() < 0.05:
+            continue
+        done += 1
+        bound, steps = pr.best_price_bound(ph)
+        assert 0 < bound < pr.least_cost(ph) * (1 + 1e-5)
+        g = pr.gaps(ph)
+        x = np.r_[0, np.cumsum(np.roll(g, -int(g.argmax()) - 1)[:-1])]
+        assert np.isclose(pr.price_bound(x, np.r_[0, np.cumsum(steps)], 1), bound, rtol=1e-6)
+
+
+def test_frequency_constant():
+    limit = 2 * np.pi - pr.largest_gap_limit()
+    assert abs(pr.frequency_constant(limit)) < 1e-9
+    assert np.isclose(pr.frequency_constant(limit - 1e-5) / 1e-5, abs(np.sin(limit)) / (1 - np.cos(limit)), rtol=1e-3)
+
+
+def test_directed_links_hold_three_clusters():
+    A, ph = pr.directed_splay()
+    D = pr.differences(ph)
+    assert A.min() >= 0 and not pr.attraction_suffices(ph)
+    assert np.abs((A * np.sin(D)).sum(1)).max() < 1e-10
+    w = np.sort(np.linalg.eigvals(pr.laplacian(A * np.cos(D))).real)
+    assert abs(w[0]) < 1e-10 and np.isclose(w[1], 1.25)
