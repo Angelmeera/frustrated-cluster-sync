@@ -19,7 +19,7 @@ RES = os.path.join(ROOT, "results")
 sys.path.insert(0, os.path.join(ROOT, "src"))
 import signedsync as ss  # noqa: E402
 
-WIDTH = 6.69  # inches (170 mm)
+WIDTH = 5.91  # inches (150 mm)
 plt.rcParams.update({
     "font.family": ["Liberation Sans", "DejaVu Sans"], "mathtext.fontset": "custom", "mathtext.rm": "Liberation Sans",
     "mathtext.it": "Liberation Sans:italic", "mathtext.cal": "Liberation Sans:italic", "mathtext.fallback": "stix", "pdf.fonttype": 42,
@@ -226,8 +226,8 @@ def fig_rule():
     t = np.linspace(ph[-1], ph[0] + 2 * np.pi, 60)
     ax.plot(1.17 * np.cos(t), 1.17 * np.sin(t), color=RED, lw=0.9)
     ax.text(0, 1.22, r"$g_{\max}>90^\circ$", ha="center", va="bottom", fontsize=9)
-    ax.text(0, 0.38, "negative stiffness", ha="center", va="center", fontsize=8)
-    ax.text(0, -0.2, "positive\nstiffness", ha="center", va="center", fontsize=8)
+    ax.text(0, 0.37, "negative\nstiffness", ha="center", va="center", fontsize=8)
+    ax.text(0, -0.3, "positive\nstiffness", ha="center", va="center", fontsize=8)
     ax.set(xlim=(-1.25, 1.25), ylim=(-1.35, 1.5))
     ax.set_aspect("equal")
     ax.axis("off")
@@ -289,7 +289,7 @@ def fig_limits():
     import pattern_rule as pr
     pushed = np.load(os.path.join(RES, "exp15", "pushed_states.npy"))
     fig = plt.figure(figsize=(WIDTH, 2.6))
-    gs = fig.add_gridspec(1, 2, width_ratios=[1.0, 1.7], wspace=0.25, left=0.02, right=0.985, bottom=0.18, top=0.89)
+    gs = fig.add_gridspec(1, 2, width_ratios=[1.0, 1.7], wspace=0.25, left=0.02, right=0.985, bottom=0.18, top=0.87)
     inner = gs[0].subgridspec(2, 2, wspace=0.08, hspace=0.42)
     examples = [("3 at 120°", 3, 120), ("5 at 72°", 5, 72), ("5, gap 95°", 5, 95), ("5, gap 110°", 5, 110)]
     for i, (name, k, wide) in enumerate(examples):
@@ -304,7 +304,7 @@ def fig_limits():
         ax.set(xlim=(-1.25, 1.25), ylim=(-1.25, 1.25))
         ax.set_aspect("equal")
         ax.axis("off")
-    fig.text(0.02, 0.955, "(a) Patterns", fontsize=9)
+    fig.text(0.02, 0.96, "(a) Patterns", fontsize=9)
     for y, mark, color, text in ((0.085, "o", BLUE, "attraction suffices"), (0.025, "^", RED, "repulsion needed")):
         fig.add_artist(plt.Line2D([0.03], [y], marker=mark, color=color, ms=5, ls=""))
         fig.text(0.05, y, text, fontsize=8.5, va="center")
