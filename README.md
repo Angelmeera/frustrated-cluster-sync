@@ -6,7 +6,7 @@ Code, notebooks and data for *Which phase patterns can attraction hold? An exact
 **Question.** Which phase-locked patterns of identical Kuramoto oscillators can attractive links alone hold, which need
 repulsive links, and how much repulsion do those need at least?
 
-**The rule and what follows from it** (`src/pattern_rule.py`, notebooks 14–16).
+**The rule and what follows from it** (`src/pattern_rule.py`, notebooks 14–17).
 * **Rule** (Theorem 1). Mark the distinct phases of a pattern on the circle and measure the gaps between neighbours. Some
   network with only attractive links holds the pattern linearly stably iff all gaps are below 90°, or exactly one gap is at
   least 90° (and below 180°) and the tangents of all gaps have a negative sum. So attraction holds no pattern with two to
@@ -49,7 +49,7 @@ repulsive links, and how much repulsion do those need at least?
 | `src/pattern_rule.py` | The rule, its limiting angles, the signed construction, the bounds on repulsion and frequencies, thresholds for clusters, the rule for other couplings, directed counterexamples, and searches that do not use the rule (all attractive weights, least repulsion, networks pushed to the edge of stability). |
 | `src/signedsync.py` | Shared module: signed blocks, Laplacians, AEP check and spectrum split, pattern Laplacian and stability, π-gauge, transverse bracket, strict pattern test (`holds_pattern`, `settle_time`), fractal scale-free networks (Yakubo–Fujiki), percolation, Kuramoto simulator, first- and second-order locked-state response. |
 | `tests/` | `python -m pytest tests` (77 tests): both modules and the statements of the paper that can be checked numerically. |
-| `notebooks/` | One notebook per experiment, numbered 01–16. Run from inside `notebooks/`. |
+| `notebooks/` | One notebook per experiment, numbered 01–17. Run from inside `notebooks/`. |
 | `results/expNN/` | Data (`.npy`/`.npz`) and figures written by notebook NN. |
 | `scripts/make_figures.py` | Draws the three figures of the paper from the stored results: `python scripts/make_figures.py` (`--pdf DIR` for vector files, `--clusters` for the figures of notebooks 01–13). |
 
@@ -61,7 +61,7 @@ python -m pytest tests
 cd notebooks && jupyter notebook
 ```
 
-Random seeds are fixed in each notebook (2026, 2611, 3003, 404, 505, 606, 707, 808, 909 for experiments 01–09; 1010, 2000–2005 and 3000+ for 10; 4242 for 11; 1204, 1205, 1212 and replays of the earlier streams for 12; 1313–1315 and a replay of 909 for 13; 1414, 1415, 1420–1427, 1430, 1440, 1450 for 14; 1510–1513, 1520–1527, 1535, 1538, 1540, 1550, 1560, 1570, 1580 for 15; 1610, 1620–1624, 1640, 1650, 1651 and 1660–1711 for 16).
+Random seeds are fixed in each notebook (2026, 2611, 3003, 404, 505, 606, 707, 808, 909 for experiments 01–09; 1010, 2000–2005 and 3000+ for 10; 4242 for 11; 1204, 1205, 1212 and replays of the earlier streams for 12; 1313–1315 and a replay of 909 for 13; 1414, 1415, 1420–1427, 1430, 1440, 1450 for 14; 1510–1513, 1520–1527, 1535, 1538, 1540, 1550, 1560, 1570, 1580 for 15; 1610, 1620–1624, 1640, 1650, 1651 and 1660–1711 for 16; 1700 with the case for 17).
 In notebooks 01–13 a run counts as holding the pattern only if every node ends within 1e-3 rad of its cluster mean and the offsets match
 (within 0.05 rad), after a settling time of 8 e-folds of the slowest mode (200–3000 time units).
 
@@ -90,6 +90,7 @@ In notebooks 01–13 a run counts as holding the pattern only if every node ends
 | 14 | `14_which_patterns_need_repulsion.ipynb` | The rule. (B) Agrees with a search over all attractive weights for 600/600 random patterns (293 of them decided by the inequality); the best attainable λ₂ changes sign where the two sides of the rule are equal (160 patterns). (C) 3288 stable unsynchronized states of attractive networks built around a ring, more than half of them plain rings: no violation (notebook 15 B has a sharper test). (D) Signed construction stable 1000/1000; no attractive network holds two gaps ≥ 90°. (E) Frequencies that replace repulsion respect the lower bound in terms of λ₂(L*). (F) Simulated clusters on both sides of the limit, one noise sample each (see 15 C). (G) Limits for sin x + b sin 2x. |
 | 15 | `15_price_and_reach.ipynb` | (A) Least repulsion and least frequency cost of forbidden patterns by linear programming against the bounds of Theorem 3; 3776 signed and 2903 attractive random networks, no violation. (B) 600 attractive networks pushed to the edge of stability: 431 with a gap above 90°, no violation, ratio of the two sides up to 0.9991. (C) Beyond the limit the pattern is a saddle: about half of the runs synchronize, the others end in the partner state below the limit. (D) Thresholds of Corollary 1, 1500/1500. (E) Borderline patterns are not local minima of the energy. (F) Signed construction 5000/5000 and its three exceptions. (G) Rule for sin x + b sin 2x (1200/1200), its failure for b < −1/8, and the directed counterexample. |
 | 16 | (A) In 3000 random attractive equilibria the links across every gap carry the same force, and the ring through the phases with this force is never less stiff than the network (Lemma 1); for 12 evenly spaced phases the best network of equal total weight has twice the margin of the ring. (B) Bound of Theorem 3 with the term λ₂(L*): attained by the networks of Corollary 4, respected by 1607 random signed networks. (C) 3000 random forbidden patterns: least repulsion 1.76 times the best bound in the median, less than 3 times in 95.5%; near four phases 90° apart the bound is far too low (0.013 against 1.00). (D) Corollary 5: slope 0.802 at the limit, no violation in 5000 held states. (E) One-way rings obey the rule (20,000/20,000); six oscillators with directed attractive links hold three clusters 120° apart, with a small basin. (F) Counts of discarded draws and medians for the pushed networks of 15 B, limits for sin x + b sin 2x, oscillators with inertia. |
+| 17 | `17_diluted_clusters.ipynb` | Five clusters that are fractal scale-free networks (294 oscillators) whose links are kept with probability 1, 0.8, 0.6288 (percolation threshold), 0.4 or 0.2: a widest gap of 95° is held in 40/40 runs each, one of 98° in none, although at 0.2 the largest piece has 3% of a cluster. |
 
 Numbers of theorems and figures in `src/signedsync.py`, the older tests and notebooks 01–13 follow release v1.0, and those
 in notebook 14 an unpublished draft: its Propositions 1, 2, 3 are now Proposition 1, Theorem 3 and Proposition 2, and its Corollary 1 is
