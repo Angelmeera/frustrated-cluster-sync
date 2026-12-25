@@ -1,4 +1,4 @@
-# Versions used to produce the results and figures (Python 3.11+)
+# Versions used to produce the results and figures (Python 3.12 or later)
 numpy==2.5.3
 scipy==1.18.1
 matplotlib==3.11.2
